@@ -79,7 +79,7 @@ def main() -> int:
         "bluetooth.py",
         read_write_paths=[BLUE_MOD_DIR],
         remove_sandbox_arguments=["--property=ProtectKernelModules"],
-        allowed_syscalls=["@module"],
+        allowed_syscalls=["init_module"],
     )
     match mode:
         case "on" | "off":

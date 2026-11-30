@@ -36,10 +36,9 @@ def main() -> int:
     match mode:
         case "on":
             os.remove(WEBCAM_MOD_FILE)
-            # hardware-specific kmods not loaded because there is no way to identify what is needed?
             result = subprocess.run(["/usr/bin/modprobe", "uvcvideo"], check=False)
             if result.returncode != 0:
-                print("Failed to load Webcam modules:", result.stderr)
+                print("Failed to load Webcam modules")
                 return 1
             print(
                 "Webcam has been enabled. If your webcam does not work yet, please reboot "

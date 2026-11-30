@@ -39,7 +39,6 @@ def main() -> int:
             result = subprocess.run(["/usr/bin/modprobe", "uvcvideo"], check=False)
             if result.returncode != 0:
                 print("Failed to load Webcam modules")
-                return 1
             print(
                 "Webcam has been enabled. If your webcam does not work yet, please reboot "
                 + "to load any additional hardware-specific modules."

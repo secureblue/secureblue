@@ -42,7 +42,6 @@ def main() -> int:
             result = subprocess.run(["/usr/bin/modprobe", "-a", *BLUE_KMODS], check=False)
             if result.returncode != 0:
                 print("Failed to load Bluetooth modules")
-                return 1
             bluetooth_service.unmask()
             bluetooth_service.enable_now()
             print("Bluetooth has been enabled.")

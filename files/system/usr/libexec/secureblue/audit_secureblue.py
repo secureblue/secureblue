@@ -849,6 +849,9 @@ def audit_xwayland(state):
         case Image.SERICEA:
             de = _("Sway")
             override_path = Path("/etc/sway/config.d/99-noxwayland.conf")
+        case Image.COSMIC:
+            de = _("Cosmic")
+            override_path = Path("/etc/environment.d/99-noxwayland.conf")
         case _:
             return
     if override_path.is_file():

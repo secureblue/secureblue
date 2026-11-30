@@ -33,7 +33,7 @@ DE_NAMES: Final[dict[Image, str]] = {
     Image.SILVERBLUE: "GNOME",
     Image.KINOITE: "KDE Plasma",
     Image.SERICEA: "Sway",
-    Image.COSMIC: "Cosmic",
+    Image.COSMIC: "COSMIC",
 }
 
 HELP_MESSAGE: Final[str] = """\

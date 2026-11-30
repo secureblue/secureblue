@@ -265,6 +265,8 @@ def logout(prompt: str | None = None) -> None:
             )
         case Image.SILVERBLUE:
             subprocess.run(["/usr/bin/gnome-session-quit", "--logout"], check=True)
+        case Image.COSMIC:
+            subprocess.run(["/usr/bin/cosmic-osd", "log-out"], check=True)
         case _:
             user = command_stdout("/usr/bin/whoami")
             subprocess.run(["/usr/bin/loginctl", "terminate-user", user], check=True)

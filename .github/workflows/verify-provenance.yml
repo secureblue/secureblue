@@ -26,7 +26,7 @@ jobs:
         uses: oras-project/setup-oras@v2.0.3
         with:
           # renovate: datasource=github-releases depName=oras-project/oras
-          version: 1.3.6
+          version: 1.4.0
 
       - name: Install slsa-verifier
         uses: slsa-framework/actions/install/verifier@v0.2.0

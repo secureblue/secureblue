@@ -1,5 +1,5 @@
 {
-    extends: ["config:best-practices"],
+    extends: ["config:best-practices", "group:allNonMajor"],
     minimumReleaseAge: "3 days",
     customManagers: [
         {

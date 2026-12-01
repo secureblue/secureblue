@@ -1,47 +1,44 @@
 {
-    extends: ["config:best-practices", "group:allNonMajor"],
-    minimumReleaseAge: "3 days",
-    "pre-commit": {
-        "enabled": true
+  extends: ["config:best-practices", "group:allNonMajor", ":enablePreCommit"],
+  minimumReleaseAge: "7 days",
+  customManagers: [
+    {
+      customType: "regex",
+      managerFilePatterns: [
+        ".github/workflows/*.yaml",
+        ".github/workflows/*.yml",
+      ],
+      matchStrings: [
+        "#\\s?renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( extractVersion=(?<extractVersion>\\S+))?\\s*[\\w-]+:\\s*(?<currentValue>\\S+)",
+      ],
     },
-    customManagers: [
-        {
-            customType: "regex",
-            managerFilePatterns: [
-                ".github/workflows/*.yaml",
-                ".github/workflows/*.yml",
-            ],
-            matchStrings: [
-                "#\\s?renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( extractVersion=(?<extractVersion>\\S+))?\\s*[\\w-]+:\\s*(?<currentValue>\\S+)",
-            ],
-        },
-        {
-            customType: "regex",
-            managerFilePatterns: [
-                ".github/workflows/*.yaml",
-                ".github/workflows/*.yml",
-            ],
-            matchStrings: [
-                "--chunkah-version (?<currentValue>v[0-9.]+)@(?<currentDigest>sha256:[a-f0-9]+)",
-            ],
-            depNameTemplate: "quay.io/coreos/chunkah",
-            datasourceTemplate: "docker",
-        },
-    ],
-    packageRules: [
-        {
-            enabled: false,
-            matchUpdateTypes: ["digest", "pinDigest", "pin"],
-            matchDepTypes: ["container"],
-            matchFileNames: [
-                ".github/workflows/**.yaml",
-                ".github/workflows/**.yml",
-            ],
-        },
-        {
-            matchDepNames: ["quay.io/coreos/chunkah"],
-            groupName: "chunkah",
-            minimumReleaseAgeBehaviour: "timestamp-optional",
-        },
-    ],
+    {
+      customType: "regex",
+      managerFilePatterns: [
+        ".github/workflows/*.yaml",
+        ".github/workflows/*.yml",
+      ],
+      matchStrings: [
+        "--chunkah-version (?<currentValue>v[0-9.]+)@(?<currentDigest>sha256:[a-f0-9]+)",
+      ],
+      depNameTemplate: "quay.io/coreos/chunkah",
+      datasourceTemplate: "docker",
+    },
+  ],
+  packageRules: [
+    {
+      enabled: false,
+      matchUpdateTypes: ["digest", "pinDigest", "pin"],
+      matchDepTypes: ["container"],
+      matchFileNames: [
+        ".github/workflows/**.yaml",
+        ".github/workflows/**.yml",
+      ],
+    },
+    {
+      matchDepNames: ["quay.io/coreos/chunkah"],
+      groupName: "chunkah",
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+    },
+  ],
 }

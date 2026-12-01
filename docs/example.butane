@@ -65,16 +65,16 @@ storage:
         verification:
           hash: sha256-fb8491059eabecf332f6a9e01e3aa35f0832f2f4d43df3f6f5ce2dfdac0ba9a8
 
-    - path: /opt/install_securecore.py
+    - path: /opt/install-securecore.sh
       mode: 0755
       overwrite: true
       contents:
-        source: https://raw.githubusercontent.com/secureblue/secureblue/refs/heads/live/docs/install_securecore.py
+        source: https://raw.githubusercontent.com/secureblue/secureblue/refs/heads/live/docs/install-securecore.sh
         verification:
-          hash: sha256-d4e9fecc78767e9cce26657868c2868534061e33a067d4d130d9740b462b8062
+          hash: sha256-7bcabd38b76b9f327a257209c473d1f1253e15c09f26aa7231502c404be983da
 
     - path: /var/home/core/.bash_profile
       overwrite: false
       append:
       - inline: |
-          /usr/bin/python3 -I /opt/install_securecore.py main-hardened:latest
+          /opt/install-securecore.sh main-hardened:latest

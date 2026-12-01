@@ -49,7 +49,7 @@ runs:
 
     - name: Install slsa-verifier
       if: ${{ inputs.needs_slsa_oras == 'true' }}
-      uses: slsa-framework/actions/install/verifier@3efdf6f2112b1170cb369442620788752df11bca # v0.2.0
+      uses: slsa-framework/actions/install/verifier@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
       with:
         # renovate: datasource=github-releases depName=slsa-framework/verifier
         version: v0.1.1

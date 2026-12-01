@@ -1,5 +1,10 @@
 {
-    extends: ["config:best-practices", "group:allNonMajor", ":enablePreCommit", "schedule:weekly"],
+    extends: [
+        "config:best-practices",
+        "group:allNonMajor",
+        ":enablePreCommit",
+        "schedule:weekly",
+    ],
     minimumReleaseAge: "7 days",
     customManagers: [
         {

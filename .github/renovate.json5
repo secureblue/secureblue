@@ -1,6 +1,9 @@
 {
     extends: ["config:best-practices", "group:allNonMajor"],
     minimumReleaseAge: "3 days",
+    "pre-commit": {
+        "enabled": true
+    }
     customManagers: [
         {
             customType: "regex",

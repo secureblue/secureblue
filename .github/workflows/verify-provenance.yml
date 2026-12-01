@@ -23,7 +23,7 @@ jobs:
       packages: read # needed to pull images
     steps:
       - name: Install oras
-        uses: oras-project/setup-oras@v2.0.3
+        uses: oras-project/setup-oras@v2.0.4
         with:
           # renovate: datasource=github-releases depName=oras-project/oras
           version: 1.3.6

@@ -398,7 +398,7 @@ jobs:
       actions: read # to detect the Github Actions environment
       contents: read
       id-token: write # to create OIDC tokens for signing
-    uses: slsa-framework/actions/.github/workflows/attest_actions.yml@v0.2.0 # zizmor: ignore[unpinned-uses]
+    uses: slsa-framework/actions/.github/workflows/attest_actions.yml@3efdf6f2112b1170cb369442620788752df11bca # v0.2.0 # zizmor: ignore[unpinned-uses]
     with:
       build-from-source: false
       # renovate: datasource=github-releases depName=slsa-framework/attester
@@ -429,7 +429,7 @@ jobs:
       packages: write # for uploading attestations.
     # Currently this must be referenced by tag, not by hash:
     # https://github.com/slsa-framework/slsa-github-generator?tab=readme-ov-file#referencing-slsa-builders-and-generators
-    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@v2.1.0 # zizmor: ignore[unpinned-uses]
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@f7dd8c54c2067bafc12ca7a55595d5ee9b75204a # v2.1.0 # zizmor: ignore[unpinned-uses]
     with:
       image: "ghcr.io/${{ github.repository_owner }}/${{ inputs.image }}"
       digest: ${{ needs.uki-sign-sealed-image.outputs.IMAGE_DIGEST }}

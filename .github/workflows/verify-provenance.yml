@@ -32,7 +32,7 @@ jobs:
         uses: slsa-framework/actions/install/verifier@v0.2.0
         with:
           # renovate: datasource=github-releases depName=slsa-framework/verifier
-          version: v0.1.1
+          version: v0.1.2
 
       - name: Verify provenance
         shell: bash

@@ -20,7 +20,7 @@ repos:
       - id: ruff-format
 
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: 31ea340b6f1d06c26485118b1265e49cfc4fb114 # v0.0.108
+    rev: 96cf601960471a908938372419287b8f5d3df15b # v0.0.109
     hooks:
       - id: ty
         args: [--isolated]

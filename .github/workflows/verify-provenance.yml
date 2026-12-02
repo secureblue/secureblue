@@ -23,16 +23,16 @@ jobs:
       packages: read # needed to pull images
     steps:
       - name: Install oras
-        uses: oras-project/setup-oras@v2.0.3
+        uses: oras-project/setup-oras@v2.0.4
         with:
           # renovate: datasource=github-releases depName=oras-project/oras
-          version: 1.3.6
+          version: 1.4.0
 
       - name: Install slsa-verifier
-        uses: slsa-framework/actions/install/verifier@v0.2.0
+        uses: slsa-framework/actions/install/verifier@v0.2.2
         with:
           # renovate: datasource=github-releases depName=slsa-framework/verifier
-          version: v0.1.1
+          version: v0.1.2
 
       - name: Verify provenance
         shell: bash

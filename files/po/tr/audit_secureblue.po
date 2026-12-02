@@ -235,11 +235,11 @@ msgstr "chronyd'nin etkin olduğundan emin olunuyor"
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:458
 msgid "DNS over HTTPS in Trivalent is disabled."
-msgstr "Trivalent'ta DNS over HTTPS devre dışı bırakılmış."
+msgstr "Trivalent'ta DNS üzerinden HTTPS devre dışı bırakılmış."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:462
 msgid "Consider using DNS over HTTPS in Trivalent to hide queries."
-msgstr "Trivalent'ta sorguları gizlemek için DNS over HTTPS kullanmayı düşünün."
+msgstr "Trivalent'ta sorguları gizlemek için DNS üzerinden HTTPS kullanmayı düşünün."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:463
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:478
@@ -790,7 +790,7 @@ msgstr "{0}, {1} öğesine sahip"
 
 #: files/system/usr/libexec/secureblue/audit_flatpak/__init__.py:111
 msgid "This may also be used as a sandbox escape vector."
-msgstr "Bu, aynı sandbox dışına çıkma vektörü olarak da kullanılabilir."
+msgstr "Bu, aynı zamanda koruma alanı dışına çıkma vektörü olarak da kullanılabilir."
 
 #: files/system/usr/libexec/secureblue/audit_flatpak/__init__.py:117
 #, python-brace-format
@@ -1060,19 +1060,19 @@ msgstr ""
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:61
 msgid "check failed - the configuration may be less secure."
-msgstr "Kontrol başarısız oldu; yapılandırma daha az güvenli olabilir."
+msgstr "kontrol başarısız oldu; yapılandırma daha az güvenli olabilir."
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:62
 msgid "partial failure, or less significant issue detected."
-msgstr "Kısmi arıza veya daha önemsiz bir sorun tespit edildi."
+msgstr "kısmi arıza veya daha önemsiz bir sorun tespit edildi."
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:63
 msgid "check passed - no problems detected."
-msgstr "Kontrol başarılı; herhangi bir sorun tespit edilmedi."
+msgstr "kontrol başarılı; herhangi bir sorun tespit edilmedi."
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:64
 msgid "unable to perform check (usually due to a file permission issue)."
-msgstr "Kontrol gerçekleştirilemiyor (genellikle dosya izinleriyle ilgili bir sorundan "
+msgstr "kontrol gerçekleştirilemiyor (genellikle dosya izinleriyle ilgili bir sorundan "
 "kaynaklanır)."
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:69
@@ -1086,9 +1086,9 @@ msgid ""
 "system (e.g. access\n"
 "            to certain directories, direct D-Bus access, X11)."
 msgstr ""
-"Uygulama; sandbox dışına çıkmak için kullanılabilecek, kendi izinlerini \n"
+"Uygulama; koruma alanı dışına çıkmak için kullanılabilecek, kendi izinlerini \n"
 "            değiştirmesine olanak tanıyan veya sisteme çok geniş çaplı erişim \n"
-"(örneğin belirli dizinlere erişim, doğrudan D-Bus erişimi, X11 erişimi gibi) \n"
+"(örn. belirli dizinlere erişim, doğrudan D-Bus erişimi, X11 erişimi gibi) \n"
 "            sağlayan izinlere sahiptir."
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:75
@@ -1097,9 +1097,9 @@ msgid ""
 "            weaken security (e.g. PulseAudio, Bluetooth, not using "
 "hardened_malloc)."
 msgstr ""
-"Uygulama, sandbox dışına çıkma potansiyeli taşıyan veya güvenliği başka \n"
+"Uygulama, koruma alanı dışına çıkma potansiyeli taşıyan veya güvenliği başka \n"
 "            şekillerde zayıflatan izinlere sahiptir \n"
-"(örneğin; PulseAudio, Bluetooth kullanımı ya da hardened_malloc kullanılmaması)."
+"(örn.; PulseAudio, Bluetooth kullanımı ya da hardened_malloc kullanılmaması)."
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:77
 msgid ""
@@ -1107,9 +1107,9 @@ msgid ""
 "            attack surface or have privacy implications (e.g. network "
 "access)."
 msgstr ""
-"Potansiyel bir sandbox'dan kaçma olasılığı tespit edilmedi; ancak bazı izinler \n"
+"Potansiyel bir koruma alanından kaçma olasılığı tespit edilmedi; ancak bazı izinler \n"
 "            saldırı yüzeyini genişletebilir veya gizlilikle ilgili sorunlara \n"
-"yol açabilir (örneğin, ağ erişimi)."
+"yol açabilir (örn., ağ erişimi)."
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:79
 msgid "no app permissions flagged (however, not all permissions are audited)."

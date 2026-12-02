@@ -14,12 +14,12 @@ fi
 
 [[ "${UID}" -eq 0 ]] || { echo "This script must be run as root."; exit 1;}
 
-if [[ ! "$(grep -c ^ "/etc/crypttab")" -eq 1 ]]; then
-    echo "Multi-drive setups not supported."
+if [[ ! "$(grep -cEv '^[[:space:]]*(#|$)' "/etc/crypttab")" -eq 1 ]]; then
+    echo "Multi-drive setups are not supported."
     exit 1
 fi
 
-echo "WARNING LUKS drive encryption must have been enabled at install time for this script to run"
+echo "WARNING: LUKS drive encryption must have been enabled at install time for this script to run"
 echo ""
 echo "This script uses systemd-cryptenroll to enable FIDO2 unlock. You can review systemd-cryptenroll's manpage for more information." \
 "If you previously used TPM luks unlocking, ensure you run 'ujust remove-luks-tpm-unlock' AFTER running this script." \
@@ -28,10 +28,10 @@ echo ""
 echo "If you are using usbguard, plug in your hardware key, run 'usbguard list-devices'. Identify which number on the left is" \
 "your device then run 'usbguard allow-device <number> -p'. You must exit this script with ctrl-C and do this now, BEFORE proceeding"
 echo ""
-echo "WARNING this script is designed not to, but could clear stored secrets on your fido2 key. Ensure you have backup options for" \
+echo "WARNING: this script is designed not to, but could clear stored secrets on your fido2 key. Ensure you have backup options for" \
 "any sites you may use FIDO2 based authentication on this key."
 echo ""
-read -p "Are you sure are good with this and want to enable FIDO2 unlock? (y/N): " -n 1 -r
+read -p "Confirm you want to enable FIDO2 unlock? (y/N): " -n 1 -r
 echo
 if [[ ! ${REPLY} =~ ^[Yy]$ ]]; then
     [[ "$0" = "${BASH_SOURCE[0]}" ]] && exit 1 || return 1 # handle exits from shell or function but don't exit interactive shell
@@ -83,7 +83,7 @@ if echo "${CRYPT_DISK_INFO}" | grep systemd-fido2 > /dev/null; then
     echo "FIDO2 already present in LUKS keyslot ${before_cryptenroll_keyslot} of ${CRYPT_DISK}."
     read -p "Wipe it and re-enroll? (y/N): " -n 1 -r
     echo
-    if [[ ${REPLY} =~ ^[Nn]$ ]]; then
+    if [[ ! ${REPLY} =~ ^[Yy]$ ]];; then
         echo
         echo "Either clear the existing FIDO2 keyslot before retrying, else choose 'y' next time."
         echo "Exiting..."
@@ -96,34 +96,43 @@ fi
 ## Run crypt enroll
 echo "Enrolling FIDO2 unlock requires your existing LUKS unlock password"
 systemd-cryptenroll --fido2-device=auto "${CRYPT_DISK}"
-cp /etc/crypttab /etc/crypttab.known-good
-sed -i --sandbox "s/UUID=$(echo "${RD_LUKS_UUID}" | cut -c6-) none discard/UUID=$(echo "${RD_LUKS_UUID}" | cut -c6-) none - fido2-device=auto - discard/" /etc/crypttab
+if [[ -e /etc/crypttab.known-good ]]; then
+    echo '/etc/crypttab.known-good already exists, skipping crypttab backup'
+else
+    cp /etc/crypttab /etc/crypttab.known-good
+fi
+sed -i --sandbox "s/UUID=$(echo "${RD_LUKS_UUID}" | cut -c6-) none discard/UUID=$(echo "${RD_LUKS_UUID}" | cut -c6-) none discard,fido2-device=auto/" /etc/crypttab
 
 CRYPT_DISK_INFO=$(cryptsetup luksDump "${CRYPT_DISK}")
 # Sets the new fido2 keyslot as preferred if it's the only one currently configured. (Users with more than one configured are presumed advanced and capable of their own priority management.)
 if [[ "$(echo "${CRYPT_DISK_INFO}" | grep -c "systemd-fido2")" -eq "1" ]]; then
     after_cryptenroll_keyslot=$(echo "${CRYPT_DISK_INFO}" | sed -n '/systemd-fido2$/,/Keyslot:/p' | { grep "Keyslot" || true; } | awk '{print $2}')
-    cryptsetup config --key-slot "${after_cryptenroll_keyslot}" --priority "prefer" "${CRYPT_DISK}"
+    if [[ "${after_cryptenroll_keyslot}" =~ ^[0-9]+$ ]]; then
+        cryptsetup config --key-slot "${after_cryptenroll_keyslot}" --priority "prefer" "${CRYPT_DISK}"
+    else
+        echo "Skipping keyslot priority, FIDO2 keyslot couldn't be determined. Set priority manually with: cryptsetup config --key-slot <slot> --priority prefer ${CRYPT_DISK}"
+    fi
 fi
 
 echo "Creating backup key. Store it somewhere safe; it will not be stored for you."
 systemd-cryptenroll --recovery-key "${CRYPT_DISK}"
 read -rp "Press Enter after you have safely stored the recovery key."
 
-if lsinitrd 2>&1 | grep -q fido2 > /dev/null; then
+if ! lsinitrd 2>&1 | grep -q fido2 > /dev/null; then
     ## add fido2 to initramfs
     if rpm-ostree initramfs | grep fido2 > /dev/null; then
         echo "FIDO2 already present in rpm-ostree initramfs config."
         rpm-ostree initramfs
-        echo "Re-running initramfs to pickup changes above."
+        echo "Regenerating initramfs to pick up the changes above."
     fi
-    rpm-ostree initramfs --enable --arg=--force-add --arg=fido2
+    existing_tpm2_module=""
+    rpm-ostree initramfs | grep tpm2-tss > /dev/null && existing_tpm2_module=" tpm2-tss"
+    rpm-ostree initramfs --enable --arg=--force-add --arg="fido2${existing_tpm2_module}"
 else
     ## initramfs already contains fido2
     echo "FIDO2 already present in initramfs."
 fi
 
-echo "Congratulations!"
 echo "Your system is now configured to use FIDO2 unlocking via the hardware key you used earlier. If you previously used TPM luks unlocking, ensure you run 'ujust remove-luks-tpm-unlock'. Otherwise, the system will continue to accept the comparatively insecure tpm credentials."
 echo ""
 

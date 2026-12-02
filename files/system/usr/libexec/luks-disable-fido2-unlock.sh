@@ -14,15 +14,16 @@ fi
 
 [[ "${UID}" -eq 0 ]] || { echo "This script must be run as root."; exit 1;}
 
-echo "WARNING this script will remove ALL currently configured fido2 luks unlock slots."
+echo "WARNING: This script will remove ALL currently configured FIDO2 LUKS unlock slots."
 echo ""
-echo "This script utilizes systemd-cryptenroll for removing fido2 unlock. You can review systemd-cryptenroll's manpage for more information." \
-"This will modify your system and disable fido2 unlock of your LUKS partition! This script is designed to work with it's corresponding secureblue" \
-"fido2 enable script. If you manually enabled fido2 unlock, you may need to manually edit /etc/crypttab or restore a known good backup you may have created."
+echo "This script utilizes systemd-cryptenroll for removing FIDO2 unlock. You can review systemd-cryptenroll's manpage for more information." \
+"This will modify your system and disable FIDO2 unlock of your LUKS partition! This script is designed to work with its corresponding secureblue" \
+"FIDO2 enable script. If you manually enabled FIDO2 unlock, you may need to manually edit /etc/crypttab or restore a known good backup you may have created."
+echo "This will not disable initramfs regeneration, since it may be in use for other reasons. You may configure it directly: rpm-ostree initramfs --help"
 echo ""
-echo "INFO if no other nonfido2 slot is currently configured, script will fail. This is a safety precaution systemd-cryptenroll implements."
-echo "WARNING if you have not added an additional method, the recovery key will be the only available unlock method after this script is run"
-read -p "Are you sure are good with this and want to disable fido2 unlock? (y/N): " -n 1 -r
+echo "INFO: If no other non-FIDO2 slot is currently configured, script will fail. This is a safety precaution systemd-cryptenroll implements."
+echo "WARNING: If you have not added an additional method, the recovery key will be the only available unlock method after this script is run."
+read -p "Are you sure are good with this and want to disable FIDO2 unlock? (y/N): " -n 1 -r
 echo
 if [[ ! ${REPLY} =~ ^[Yy]$ ]]; then
     [[ "$0" = "${BASH_SOURCE[0]}" ]] && exit 1 || return 1 # handle exits from shell or function but don't exit interactive shell
@@ -81,4 +82,4 @@ else
     echo "No systemd-fido2 found in LUKS to wipe"
 fi
 
-echo "FIDO2 unlock disabled..."
+echo "FIDO2 unlock disabled."

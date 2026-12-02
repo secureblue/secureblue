@@ -15,9 +15,10 @@ fi
 
 [[ "${UID}" -eq 0 ]] || { echo "This script must be run as root."; exit 1;}
 
-echo "This script utilizes systemd-cryptenroll for removing tpm2 unlock."
+echo "This script utilizes systemd-cryptenroll for removing TPM2 unlock."
 echo "You can review systemd-cryptenroll's manpage for more information."
-echo "This will modify your system and disable TPM2 unlock of your LUKS partition!"
+echo "This will modify your system and disable TPM2 unlock of your LUKS partition."
+echo "This will not disable initramfs regeneration, since it may be in use for other reasons. You may configure it directly: rpm-ostree initramfs --help"
 read -p "Are you sure are good with this and want to disable TPM2 unlock? (y/N): " -n 1 -r
 echo
 if [[ ! ${REPLY} =~ ^[Yy]$ ]]; then
@@ -62,31 +63,12 @@ if [[ ! -L "${CRYPT_DISK}" ]]; then
     exit 1
 fi
 
-## Restore the crypttab
-cp -a /etc/crypttab /etc/crypttab.working-before-disable-tpm2
-if [[ -f /etc/crypttab.known-good ]]; then
-    echo "Restoring /etc/crypttab.known-good to original /etc/crypttab"
-    mv /etc/crypttab.known-good /etc/crypttab
-fi
-
 ## Wipe luks slot
 if cryptsetup luksDump "${CRYPT_DISK}" | grep systemd-tpm2 > /dev/null; then
     echo "Wiping systemd-tpm2 from LUKS on ${CRYPT_DISK}"
     systemd-cryptenroll --wipe-slot=tpm2 "${CRYPT_DISK}"
 else
     echo "No systemd-tpm2 found in LUKS to wipe"
-fi
-
-## Disable initramfs
-if rpm-ostree initramfs | grep tpm2 > /dev/null; then
-    echo "WARNING: if you configured initramfs for anything other than TPM2, this wipes that too..."
-    echo "here's a printout:"
-    rpm-ostree initramfs
-    echo
-    echo "Disabling rpm-ostree initramfs..."
-    rpm-ostree initramfs --disable
-else
-    echo "TPM2 is not configured in 'rpm-ostree initramfs'..."
 fi
 
 echo "TPM2 unlock disabled..."

@@ -1,6 +1,11 @@
 {
-    extends: ["config:best-practices"],
-    minimumReleaseAge: "3 days",
+    extends: [
+        "config:best-practices",
+        "group:allNonMajor",
+        ":enablePreCommit",
+        "schedule:weekly",
+    ],
+    minimumReleaseAge: "7 days",
     customManagers: [
         {
             customType: "regex",

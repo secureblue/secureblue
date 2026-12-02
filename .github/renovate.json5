@@ -2,7 +2,6 @@
     extends: [
         "config:best-practices",
         "group:allNonMajor",
-        ":enablePreCommit",
         "schedule:weekly",
     ],
     minimumReleaseAge: "7 days",
@@ -29,7 +28,15 @@
             depNameTemplate: "quay.io/coreos/chunkah",
             datasourceTemplate: "docker",
         },
-    ],
+        {
+            customType: "regex",
+            managerFilePatterns: [".pre-commit-config.yaml"],
+            matchStrings: [
+                "repo: https://github\\.com/(?<depName>\\S+)\\s+rev: (?<currentDigest>[a-f0-9]{40}) # (?<currentValue>\\S+)",
+            ],
+            datasourceTemplate: "github-tags",
+        },
+        ],
     packageRules: [
         {
             enabled: false,

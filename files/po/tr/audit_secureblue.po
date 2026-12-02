@@ -850,11 +850,11 @@ msgstr ""
 
 #: files/system/usr/libexec/secureblue/audit_flatpak/__init__.py:156
 msgid "access to the D-Bus session bus"
-msgstr "D-Bus oturum veriyoluna erişim"
+msgstr "D-Bus oturum veri yoluna erişim"
 
 #: files/system/usr/libexec/secureblue/audit_flatpak/__init__.py:157
 msgid "access to the D-Bus system bus"
-msgstr "D-Bus sistem veriyoluna erişim"
+msgstr "D-Bus sistem veri yoluna erişim"
 
 #: files/system/usr/libexec/secureblue/audit_flatpak/__init__.py:158
 msgid "access to the SSH agent"
@@ -952,7 +952,7 @@ msgstr "Aşağıdaki Flatpak uygulaması/uygulamaları, oturum veri yolu üzerin
 #: files/system/usr/libexec/secureblue/audit_flatpak/__init__.py:339
 #, python-brace-format
 msgid "{0} can talk to {1} on the system bus."
-msgstr "{0}, sistem veriyolu üzerinden {1} ile konuşabilir."
+msgstr "{0}, sistem veri yolu üzerinden {1} ile konuşabilir."
 
 #: files/system/usr/libexec/secureblue/audit_flatpak/__init__.py:340
 #, python-brace-format

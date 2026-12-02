@@ -45,4 +45,4 @@ disable docker.service
 disable docker.socket
 
 disable ModemManager.service
-secureblue-unbound-sockets-disable.service
+enable secureblue-unbound-sockets-disable.service

@@ -81,7 +81,7 @@ if echo "${CRYPT_DISK_INFO}" | grep systemd-tpm2 > /dev/null; then
         systemd-cryptenroll --wipe-slot=tpm2 "${CRYPT_DISK}"
     else
         echo
-        echo "Either clear the existing TPM2 keyslot before retrying, otherwise choose 'y' next time."
+        echo "Either clear the existing TPM2 keyslot before retrying, or choose 'y' next time."
         echo "Exiting..."
         [[ "$0" = "${BASH_SOURCE[0]}" ]] && exit 1 || return 1
     fi

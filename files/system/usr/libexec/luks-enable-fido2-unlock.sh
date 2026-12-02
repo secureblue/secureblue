@@ -85,7 +85,7 @@ if echo "${CRYPT_DISK_INFO}" | grep systemd-fido2 > /dev/null; then
     echo
     if [[ ! ${REPLY} =~ ^[Yy]$ ]]; then
         echo
-        echo "Either clear the existing FIDO2 keyslot before retrying, otherwise choose 'y' next time."
+        echo "Either clear the existing FIDO2 keyslot before retrying, or choose 'y' next time."
         echo "Exiting..."
         [[ "$0" = "${BASH_SOURCE[0]}" ]] && exit 1 || return 1
     else
@@ -116,7 +116,7 @@ fi
 
 echo "Creating backup key. Store it somewhere safe; it will not be stored for you."
 systemd-cryptenroll --recovery-key "${CRYPT_DISK}"
-read -rp "Press Enter after you have safely stored the recovery key."s
+read -rp "Press Enter after you have safely stored the recovery key."
 
 echo "Your system is now configured to use FIDO2 unlocking via the hardware key you used earlier. If you previously used TPM LUKS unlocking, ensure you run 'ujust remove-luks-tpm-unlock'. Otherwise, the system will continue to accept the comparatively insecure TPM credentials."
 echo ""

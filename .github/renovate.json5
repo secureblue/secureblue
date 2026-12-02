@@ -1,9 +1,5 @@
 {
-    extends: [
-        "config:best-practices",
-        "group:allNonMajor",
-        "schedule:weekly",
-    ],
+    extends: ["config:best-practices", "group:allNonMajor", "schedule:weekly"],
     minimumReleaseAge: "7 days",
     customManagers: [
         {

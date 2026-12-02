@@ -91,6 +91,7 @@ notify_critical() {
 notify_normal() {
     if ! recent_normal_notification; then
         notify-send --urgency=normal \
+            --transient \
             --expire-time=5000 \
             --app-name="secureblue" \
             --action="reboot=Reboot" \

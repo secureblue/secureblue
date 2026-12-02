@@ -8,19 +8,19 @@ repos:
         exclude: "\\.patch$"
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: 06a39750ec31860bb44f2acf67182c40016cd1e7 # v1.32.0
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # v1.33.1
     hooks:
       - id: zizmor
         exclude: "^\\.github/workflows/config/linkspector\\.yml$"
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: ef6cf06c079dd6b299dfc720b0f14400c9d168e1 # v0.17.5
+    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # v0.17.6
     hooks:
       - id: ruff-check
       - id: ruff-format
 
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: d598b95ef3cba3cf3a31c40620c3481ae978e4eb # v0.0.104
+    rev: 31ea340b6f1d06c26485118b1265e49cfc4fb114 # v0.0.108
     hooks:
       - id: ty
         args: [--isolated]

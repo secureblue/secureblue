@@ -1,6 +1,6 @@
 {
-    extends: ["config:best-practices"],
-    minimumReleaseAge: "3 days",
+    extends: ["config:best-practices", "group:allNonMajor", "schedule:weekly"],
+    minimumReleaseAge: "7 days",
     customManagers: [
         {
             customType: "regex",
@@ -23,6 +23,14 @@
             ],
             depNameTemplate: "quay.io/coreos/chunkah",
             datasourceTemplate: "docker",
+        },
+        {
+            customType: "regex",
+            managerFilePatterns: [".pre-commit-config.yaml"],
+            matchStrings: [
+                "repo: https://github\\.com/(?<depName>\\S+)\\s+rev: (?<currentDigest>[a-f0-9]{40}) # (?<currentValue>\\S+)",
+            ],
+            datasourceTemplate: "github-tags",
         },
     ],
     packageRules: [

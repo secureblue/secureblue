@@ -19,7 +19,6 @@ echo ""
 echo "This script utilizes systemd-cryptenroll for removing FIDO2 unlock. You can review systemd-cryptenroll's manpage for more information." \
 "This will modify your system and disable FIDO2 unlock of your LUKS partition! This script is designed to work with its corresponding secureblue" \
 "FIDO2 enable script. If you manually enabled FIDO2 unlock, you may need to manually edit /etc/crypttab or restore a known good backup you may have created."
-echo "This will not disable initramfs regeneration, since it may be in use for other reasons. You may configure it directly: rpm-ostree initramfs --help"
 echo ""
 echo "INFO: If no other non-FIDO2 slot is currently configured, the script will fail. This is a safety precaution systemd-cryptenroll implements."
 echo "WARNING: If you have not added an additional method, the recovery key will be the only available unlock method after this script is run."

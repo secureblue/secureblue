@@ -18,7 +18,6 @@ fi
 echo "This script utilizes systemd-cryptenroll for removing TPM2 unlock."
 echo "You can review systemd-cryptenroll's manpage for more information."
 echo "This will modify your system and disable TPM2 unlock of your LUKS partition."
-echo "This will not disable initramfs regeneration, since it may be in use for other reasons. You may configure it directly: rpm-ostree initramfs --help"
 read -p "Confirm you want to disable TPM2 unlock? (y/N): " -n 1 -r
 echo
 if [[ ! ${REPLY} =~ ^[Yy]$ ]]; then

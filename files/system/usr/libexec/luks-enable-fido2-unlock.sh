@@ -116,22 +116,7 @@ fi
 
 echo "Creating backup key. Store it somewhere safe; it will not be stored for you."
 systemd-cryptenroll --recovery-key "${CRYPT_DISK}"
-read -rp "Press Enter after you have safely stored the recovery key."
-
-if ! lsinitrd 2>&1 | grep fido2 > /dev/null; then
-    ## add fido2 to initramfs
-    if rpm-ostree initramfs | grep fido2 > /dev/null; then
-        echo "FIDO2 already present in rpm-ostree initramfs config."
-        rpm-ostree initramfs
-        echo "Regenerating initramfs to pick up the changes above."
-    fi
-    existing_tpm2_module=""
-    rpm-ostree initramfs | grep tpm2-tss > /dev/null && existing_tpm2_module=" tpm2-tss"
-    rpm-ostree initramfs --enable --arg=--force-add --arg="fido2${existing_tpm2_module}"
-else
-    ## initramfs already contains fido2
-    echo "FIDO2 already present in initramfs."
-fi
+read -rp "Press Enter after you have safely stored the recovery key."s
 
 echo "Your system is now configured to use FIDO2 unlocking via the hardware key you used earlier. If you previously used TPM LUKS unlocking, ensure you run 'ujust remove-luks-tpm-unlock'. Otherwise, the system will continue to accept the comparatively insecure TPM credentials."
 echo ""

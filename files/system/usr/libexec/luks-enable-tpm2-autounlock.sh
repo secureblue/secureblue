@@ -102,21 +102,6 @@ if [[ "$(echo "${CRYPT_DISK_INFO}" | grep -c "systemd-tpm2")" -eq "1" ]]; then
     fi
 fi
 
-if ! lsinitrd 2>&1 | grep tpm2-tss > /dev/null; then
-    ## add tpm2-tss to initramfs
-    if rpm-ostree initramfs | grep tpm2 > /dev/null; then
-        echo "TPM2 already present in rpm-ostree initramfs config."
-        rpm-ostree initramfs
-        echo "Regenerating initramfs to pick up the changes above."
-    fi
-    existing_fido2_module=""
-    rpm-ostree initramfs | grep fido2 > /dev/null && existing_fido2_module=" fido2"
-    rpm-ostree initramfs --enable --arg=--force-add --arg="tpm2-tss${existing_fido2_module}"
-else
-    ## initramfs already contains tpm2-tss
-    echo "TPM2 already present in initramfs."
-fi
-
 echo
 echo "TPM2 LUKS unlock configured."
 

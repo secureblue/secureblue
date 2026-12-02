@@ -22,13 +22,13 @@ fi
 echo "WARNING: LUKS drive encryption must have been enabled at install time for this script to run."
 echo ""
 echo "This script uses systemd-cryptenroll to enable FIDO2 unlock. You can review systemd-cryptenroll's manpage for more information." \
-"If you previously used TPM luks unlocking, ensure you run 'ujust remove-luks-tpm-unlock' AFTER running this script." \
+"If you previously used TPM LUKS unlocking, ensure you run 'ujust remove-luks-tpm-unlock' AFTER running this script." \
 "Otherwise, the system will likely default to TPM unlocking on boot."
 echo ""
 echo "If you are using usbguard, plug in your hardware key, run 'usbguard list-devices'. Identify which number on the left is" \
 "your device then run 'usbguard allow-device <number> -p'. You must exit this script with ctrl-C and do this now, BEFORE proceeding"
 echo ""
-echo "WARNING: this script is designed not to, but could clear stored secrets on your FIDO2 key. Ensure you have backup options for" \
+echo "WARNING: This script is designed not to, but could clear stored secrets on your FIDO2 key. Ensure you have backup options for" \
 "any sites you may use FIDO2 based authentication on this key."
 echo ""
 read -p "Confirm you want to enable FIDO2 unlock? (y/N): " -n 1 -r
@@ -85,7 +85,7 @@ if echo "${CRYPT_DISK_INFO}" | grep systemd-fido2 > /dev/null; then
     echo
     if [[ ! ${REPLY} =~ ^[Yy]$ ]]; then
         echo
-        echo "Either clear the existing FIDO2 keyslot before retrying, else choose 'y' next time."
+        echo "Either clear the existing FIDO2 keyslot before retrying, otherwise choose 'y' next time."
         echo "Exiting..."
         [[ "$0" = "${BASH_SOURCE[0]}" ]] && exit 1 || return 1
     else
@@ -133,7 +133,7 @@ else
     echo "FIDO2 already present in initramfs."
 fi
 
-echo "Your system is now configured to use FIDO2 unlocking via the hardware key you used earlier. If you previously used TPM luks unlocking, ensure you run 'ujust remove-luks-tpm-unlock'. Otherwise, the system will continue to accept the comparatively insecure tpm credentials."
+echo "Your system is now configured to use FIDO2 unlocking via the hardware key you used earlier. If you previously used TPM LUKS unlocking, ensure you run 'ujust remove-luks-tpm-unlock'. Otherwise, the system will continue to accept the comparatively insecure TPM credentials."
 echo ""
 
 # References

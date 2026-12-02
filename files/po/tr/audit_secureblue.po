@@ -69,15 +69,15 @@ msgstr "Sysctl geçersiz kılmalarının olmadığından emin olunuyor"
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:180
 msgid "The current image is not signed."
-msgstr "Mevcut imaj imzalı değil."
+msgstr "Mevcut görüntü imzalı değil."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:181
 msgid "To rebase to a signed image, run the following command:"
-msgstr "İmzalı bir imaja geçmek için aşağıdaki komutu çalıştırın:"
+msgstr "İmzalı bir görüntüye geçmek için aşağıdaki komutu çalıştırın:"
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:185
 msgid "Ensuring a signed image is in use"
-msgstr "İmzalı bir imajın kullanımda olduğundan emin olunuyor"
+msgstr "İmzalı bir görüntünün kullanımda olduğundan emin olunuyor"
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:211
 #, python-brace-format
@@ -127,7 +127,7 @@ msgstr ""
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:288
 msgid "Unconfined domain user namespace creation is permitted."
-msgstr "Unconfined domain kullanıcı ad alanı oluşturulmasına izin verilmiş."
+msgstr "Kısıtlanmamış etki alanında kullanıcı ad alanı oluşturulmasına izin verilmiş."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:289
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:307
@@ -151,7 +151,7 @@ msgstr "Konteyner kullanıcı ad alanı oluşturulmasına engellendiğinden emin
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:326
 #, python-brace-format
 msgid "ptrace is allowed and **unrestricted** ({0})!"
-msgstr "Ptrace'e izin verilmiş ve **kısıtlanmamış** ({0})!"
+msgstr "ptrace'e izin verilmiş ve **kısıtlanmamış** ({0})!"
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:332
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:345
@@ -167,18 +167,18 @@ msgstr "Bunu düzeltmek için /etc/sysctl.d dizininde yer alan yapılandırmayı
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:339
 #, python-brace-format
 msgid "ptrace is allowed, but restricted to child processes ({0})."
-msgstr "Ptrace'e izin verilmiş, ancak şu alt süreçlere kısıtlanmış: ({0})."
+msgstr "ptrace'e izin verilmiş, ancak şu alt süreçlere kısıtlanmış: ({0})."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:347
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:361
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:373
 msgid "To forbid ptrace, run:"
-msgstr "Ptrace'i yasaklamak için şunu çalıştırın:"
+msgstr "ptrace'i yasaklamak için şunu çalıştırın:"
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:353
 #, python-brace-format
 msgid "ptrace access is restricted to administrative users ({0})."
-msgstr "Ptrace erişimi yalnızca şu yönetici kullanıcılarla sınırlı: ({0})."
+msgstr "ptrace erişimi yalnızca şu yönetici kullanıcılarla sınırlı: ({0})."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:367
 #, python-brace-format
@@ -187,7 +187,7 @@ msgstr "Konteynerler içindeki şu alt süreçlerde ptrace'e izin verilmiş: ({0
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:380
 msgid "Ensuring ptrace is forbidden"
-msgstr "Ptrace'in yasaklandığından emin olunuyor."
+msgstr "ptrace'in yasaklandığından emin olunuyor."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:392
 msgid "USBGuard is enabled but has failed to run."
@@ -235,11 +235,11 @@ msgstr "chronyd'nin etkin olduğundan emin olunuyor"
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:458
 msgid "DNS over HTTPS in Trivalent is disabled."
-msgstr "Trivalent'te DNS over HTTPS devre dışı bırakılmış."
+msgstr "Trivalent'ta DNS over HTTPS devre dışı bırakılmış."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:462
 msgid "Consider using DNS over HTTPS in Trivalent to hide queries."
-msgstr "Trivalent'te sorguları gizlemek için DNS over HTTPS kullanmayı düşünün."
+msgstr "Trivalent'ta sorguları gizlemek için DNS over HTTPS kullanmayı düşünün."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:463
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:478
@@ -268,7 +268,7 @@ msgstr "Güvenli global DNS kullanmayı düşünün."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:486
 msgid "The secure DNS resolver is not in use, possibly for a VPN."
-msgstr "Güvenli DNS çözümleyicisi kullanılmıyor, muhtemelen bir VPN'den dolayı."
+msgstr "Güvenli DNS çözümleyicisi kullanılmıyor, muhtemelen bir VPN için."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:490
 msgid "To view or reset your current DNS configuration, run:"
@@ -498,7 +498,7 @@ msgstr "Bunu devre dışı bırakmak için aşağıdaki SSS bölümüne başvuru
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:958
 msgid "GNOME user extensions are enabled."
-msgstr "GNOME kullanıcı eklentileri etkinleştirilmiş."
+msgstr "GNOME kullanıcı uzantıları etkinleştirilmiş."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:959
 msgid "To disable this, run:"
@@ -506,7 +506,7 @@ msgstr "Bunu devre dışı bırakmak için şunu çalıştırın:"
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:963
 msgid "Ensuring GNOME user extensions are disabled"
-msgstr "GNOME kullanıcı eklentilerinin devre dışı olduğundan emin olunuyor"
+msgstr "GNOME kullanıcı uzantılarının devre dışı olduğundan emin olunuyor"
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:975
 msgid "SELinux is in Permissive mode."
@@ -695,7 +695,7 @@ msgstr "DİKKAT: root kullanıcısı olarak çalıştırıldığından bazı kon
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:1371
 #, python-brace-format
 msgid "*** Error in check '{0}' ***"
-msgstr "*** '{0}' denetiminde hata ***"
+msgstr "*** '{0}' kontrolünde hata ***"
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:1373
 msgid "*** Continuing... ***"
@@ -758,7 +758,7 @@ msgstr "UYARI"
 #: files/system/usr/libexec/secureblue/auditor/__init__.py:74
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:115
 msgid "FAIL"
-msgstr "HATA"
+msgstr "GEÇEMEDİ"
 
 #: files/system/usr/libexec/secureblue/auditor/__init__.py:59
 #: files/system/usr/libexec/secureblue/auditor/__init__.py:76
@@ -1060,11 +1060,11 @@ msgstr ""
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:61
 msgid "check failed - the configuration may be less secure."
-msgstr "Denetim başarısız oldu; yapılandırma daha az güvenli olabilir."
+msgstr "Kontrol başarısız oldu; yapılandırma daha az güvenli olabilir."
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:62
 msgid "partial failure, or less significant issue detected."
-msgstr "kısmi arıza veya daha önemsiz bir sorun tespit edildi."
+msgstr "Kısmi arıza veya daha önemsiz bir sorun tespit edildi."
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:63
 msgid "check passed - no problems detected."
@@ -1077,7 +1077,7 @@ msgstr "Kontrol gerçekleştirilemiyor (genellikle dosya izinleriyle ilgili bir 
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:69
 msgid "For flatpak checks, the status indicators have more specific meanings:"
-msgstr "Flatpak denetimleri için durum göstergeleri daha özel anlamlar taşır:"
+msgstr "Flatpak kontrolleri için durum göstergeleri daha özel anlamlar taşır:"
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:72
 msgid ""
@@ -1098,7 +1098,7 @@ msgid ""
 "hardened_malloc)."
 msgstr ""
 "Uygulama, sandbox dışına çıkma potansiyeli taşıyan veya güvenliği başka \n"
-"            şekillerde zayıflatan izinlere sahiptir \n
+"            şekillerde zayıflatan izinlere sahiptir \n"
 "(örneğin; PulseAudio, Bluetooth kullanımı ya da hardened_malloc kullanılmaması)."
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:77

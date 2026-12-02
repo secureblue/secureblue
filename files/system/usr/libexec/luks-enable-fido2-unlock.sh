@@ -83,7 +83,7 @@ if echo "${CRYPT_DISK_INFO}" | grep systemd-fido2 > /dev/null; then
     echo "FIDO2 already present in LUKS keyslot ${before_cryptenroll_keyslot} of ${CRYPT_DISK}."
     read -p "Wipe it and re-enroll? (y/N): " -n 1 -r
     echo
-    if [[ ! ${REPLY} =~ ^[Yy]$ ]] then
+    if [[ ! ${REPLY} =~ ^[Yy]$ ]]; then
         echo
         echo "Either clear the existing FIDO2 keyslot before retrying, else choose 'y' next time."
         echo "Exiting..."

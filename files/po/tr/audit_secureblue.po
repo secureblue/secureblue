@@ -946,7 +946,7 @@ msgstr "{0}, oturum veri yolu üzerinden {1} ile konuşabilir."
 #: files/system/usr/libexec/secureblue/audit_flatpak/__init__.py:336
 #, python-brace-format
 msgid "The following flatpak app(s) can talk to {0} on the session bus:"
-msgstr "Aşağıdaki Flatpak uygulaması/uygulamaları, oturum veri yolu üzerinden {0} ile 
+msgstr "Aşağıdaki Flatpak uygulaması/uygulamaları, oturum veri yolu üzerinden {0} ile "
 "iletişim kurabilir:"
 
 #: files/system/usr/libexec/secureblue/audit_flatpak/__init__.py:339
@@ -1055,7 +1055,7 @@ msgstr "kullanıcı shell'i yapılandırma dosyaları"
 msgid ""
 "The following status indicators accompany checks run by the audit script:"
 msgstr ""
-"Denetim betiği tarafından gerçekleştirilen kontrollere aşağıdaki durum 
+"Denetim betiği tarafından gerçekleştirilen kontrollere aşağıdaki durum "
 "göstergeleri eşlik eder:"
 
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:61

@@ -235,11 +235,11 @@ msgstr "chronyd'nin etkin olduğundan emin olunuyor"
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:458
 msgid "DNS over HTTPS in Trivalent is disabled."
-msgstr "Trivalent'ta DNS üzerinden HTTPS devre dışı bırakılmış."
+msgstr "Trivalent'ta HTTPS üzerinden DNS devre dışı bırakılmış."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:462
 msgid "Consider using DNS over HTTPS in Trivalent to hide queries."
-msgstr "Trivalent'ta sorguları gizlemek için DNS üzerinden HTTPS kullanmayı düşünün."
+msgstr "Trivalent'ta sorguları gizlemek için HTTPS üzerinden DNS kullanmayı düşünün."
 
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:463
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:478

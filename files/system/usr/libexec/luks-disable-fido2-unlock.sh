@@ -21,9 +21,9 @@ echo "This script utilizes systemd-cryptenroll for removing FIDO2 unlock. You ca
 "FIDO2 enable script. If you manually enabled FIDO2 unlock, you may need to manually edit /etc/crypttab or restore a known good backup you may have created."
 echo "This will not disable initramfs regeneration, since it may be in use for other reasons. You may configure it directly: rpm-ostree initramfs --help"
 echo ""
-echo "INFO: If no other non-FIDO2 slot is currently configured, script will fail. This is a safety precaution systemd-cryptenroll implements."
+echo "INFO: If no other non-FIDO2 slot is currently configured, the script will fail. This is a safety precaution systemd-cryptenroll implements."
 echo "WARNING: If you have not added an additional method, the recovery key will be the only available unlock method after this script is run."
-read -p "Are you sure are good with this and want to disable FIDO2 unlock? (y/N): " -n 1 -r
+read -p "Confirm you want to disable FIDO2 unlock? (y/N): " -n 1 -r
 echo
 if [[ ! ${REPLY} =~ ^[Yy]$ ]]; then
     [[ "$0" = "${BASH_SOURCE[0]}" ]] && exit 1 || return 1 # handle exits from shell or function but don't exit interactive shell

@@ -25,7 +25,7 @@ echo "This script uses systemd-cryptenroll to enable TPM2 unlock."
 echo "You can review systemd-cryptenroll's manpage for more information."
 echo "This script will modify your system."
 echo "It will enable TPM2 unlock of your LUKS partition for your root device."
-echo "It will bind to PCR 7 and 14 which is tied to your Secure Boot and MOK list state."
+echo "It will bind to PCR 7 and 14, which are tied to your Secure Boot and MOK list state."
 read -p "Confirm you want to enable TPM2 unlock? (y/N): " -n 1 -r
 echo
 if [[ ! ${REPLY} =~ ^[Yy]$ ]]; then
@@ -98,11 +98,11 @@ if [[ "$(echo "${CRYPT_DISK_INFO}" | grep -c "systemd-tpm2")" -eq "1" ]]; then
     if [[ "${new_KEYSLOT}" =~ ^[0-9]+$ ]]; then
         cryptsetup config --key-slot "${new_KEYSLOT}" --priority "prefer" "${CRYPT_DISK}"
     else
-        echo "Skipping keyslot priority, FIDO2 keyslot couldn't be determined. Set priority manually with: cryptsetup config --key-slot <slot> --priority prefer ${CRYPT_DISK}"
+        echo "Skipping keyslot priority, TPM2 keyslot couldn't be determined. Set priority manually with: cryptsetup config --key-slot <slot> --priority prefer ${CRYPT_DISK}"
     fi
 fi
 
-if ! lsinitrd 2>&1 | grep -q tpm2-tss > /dev/null; then
+if ! lsinitrd 2>&1 | grep tpm2-tss > /dev/null; then
     ## add tpm2-tss to initramfs
     if rpm-ostree initramfs | grep tpm2 > /dev/null; then
         echo "TPM2 already present in rpm-ostree initramfs config."

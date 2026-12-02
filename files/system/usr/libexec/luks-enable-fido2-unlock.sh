@@ -19,7 +19,7 @@ if [[ ! "$(grep -cEv '^[[:space:]]*(#|$)' "/etc/crypttab")" -eq 1 ]]; then
     exit 1
 fi
 
-echo "WARNING: LUKS drive encryption must have been enabled at install time for this script to run"
+echo "WARNING: LUKS drive encryption must have been enabled at install time for this script to run."
 echo ""
 echo "This script uses systemd-cryptenroll to enable FIDO2 unlock. You can review systemd-cryptenroll's manpage for more information." \
 "If you previously used TPM luks unlocking, ensure you run 'ujust remove-luks-tpm-unlock' AFTER running this script." \
@@ -28,7 +28,7 @@ echo ""
 echo "If you are using usbguard, plug in your hardware key, run 'usbguard list-devices'. Identify which number on the left is" \
 "your device then run 'usbguard allow-device <number> -p'. You must exit this script with ctrl-C and do this now, BEFORE proceeding"
 echo ""
-echo "WARNING: this script is designed not to, but could clear stored secrets on your fido2 key. Ensure you have backup options for" \
+echo "WARNING: this script is designed not to, but could clear stored secrets on your FIDO2 key. Ensure you have backup options for" \
 "any sites you may use FIDO2 based authentication on this key."
 echo ""
 read -p "Confirm you want to enable FIDO2 unlock? (y/N): " -n 1 -r
@@ -101,7 +101,7 @@ if [[ -e /etc/crypttab.known-good ]]; then
 else
     cp /etc/crypttab /etc/crypttab.known-good
 fi
-sed -i --sandbox "s/UUID=$(echo "${RD_LUKS_UUID}" | cut -c6-) none discard/UUID=$(echo "${RD_LUKS_UUID}" | cut -c6-) none discard,fido2-device=auto/" /etc/crypttab
+sed -i --sandbox "/fido2-device=/!s/UUID=$(echo "${RD_LUKS_UUID}" | cut -c6-) none discard/UUID=$(echo "${RD_LUKS_UUID}" | cut -c6-) none discard,fido2-device=auto/" /etc/crypttab
 
 CRYPT_DISK_INFO=$(cryptsetup luksDump "${CRYPT_DISK}")
 # Sets the new fido2 keyslot as preferred if it's the only one currently configured. (Users with more than one configured are presumed advanced and capable of their own priority management.)
@@ -118,7 +118,7 @@ echo "Creating backup key. Store it somewhere safe; it will not be stored for yo
 systemd-cryptenroll --recovery-key "${CRYPT_DISK}"
 read -rp "Press Enter after you have safely stored the recovery key."
 
-if ! lsinitrd 2>&1 | grep -q fido2 > /dev/null; then
+if ! lsinitrd 2>&1 | grep fido2 > /dev/null; then
     ## add fido2 to initramfs
     if rpm-ostree initramfs | grep fido2 > /dev/null; then
         echo "FIDO2 already present in rpm-ostree initramfs config."

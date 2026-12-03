@@ -110,7 +110,8 @@ jobs:
 
       - name: "Sign container image"
         run: |
-          cosign sign -y --key env://COSIGN_KEY ghcr.io/${GITHUB_REPOSITORY_OWNER}/systemd-boot@${DIGEST}
+          cosign sign -y --recursive --new-bundle-format=false --use-signing-config=false \
+            --key env://COSIGN_KEY "ghcr.io/${GITHUB_REPOSITORY_OWNER}/systemd-boot@${DIGEST}"
         env:
           COSIGN_EXPERIMENTAL: false
           COSIGN_KEY: ${{ secrets.SIGNING_SECRET }}

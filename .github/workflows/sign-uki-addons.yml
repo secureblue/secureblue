@@ -108,7 +108,8 @@ jobs:
 
       - name: "Cosign container image"
         run: |
-          cosign sign -y --key env://COSIGN_KEY ghcr.io/${GITHUB_REPOSITORY_OWNER}/uki-addons@${DIGEST}
+          cosign sign -y --recursive --new-bundle-format=false --use-signing-config=false \
+            --key env://COSIGN_KEY "ghcr.io/${GITHUB_REPOSITORY_OWNER}/uki-addons@${DIGEST}"
         env:
           COSIGN_EXPERIMENTAL: false
           COSIGN_KEY: ${{ secrets.SIGNING_SECRET }}

@@ -19,7 +19,7 @@ platforms:
 
 modules:
   - from-file: common/nvidia-install.yml
-  - from-file: common/final-modules.yml
   - type: script
     scripts:
       - setswaynvidiaenvironment.sh
+  - from-file: common/final-modules.yml

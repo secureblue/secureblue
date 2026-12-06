@@ -13,5 +13,4 @@ scripts:
   - setchronysysconfig.sh
   - container-pubkey-symlinks.sh
   - mask-nsresourced.sh
-snippets:
-  - "set -eu && update-crypto-policies --set FUTURE:RSA2048"
+  - set-crypto-policy.sh

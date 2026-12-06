@@ -110,6 +110,9 @@ jobs:
             # Fedora archive
             fedoraproject-updates-archive.fedoraproject.org:443
 
+            # Fedora Koji builds
+            kojipkgs.fedoraproject.org:443
+
             # Pull various cosign pubkeys
             raw.githubusercontent.com:443
 

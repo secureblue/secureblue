@@ -110,6 +110,14 @@ jobs:
             # Fedora archive
             fedoraproject-updates-archive.fedoraproject.org:443
 
+            # Fedora Bodhi and related systems
+            bodhi.fedoraproject.org:443
+            id.fedoraproject.org:443
+            koji.fedoraproject.org:443
+            kojipkgs.fedoraproject.org:443
+            src.fedoraproject.org:443
+            wildcard.fedoraproject.org:443
+
             # Pull various cosign pubkeys
             raw.githubusercontent.com:443
 

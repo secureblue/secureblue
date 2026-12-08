@@ -13,3 +13,4 @@ scripts:
   - setchronysysconfig.sh
   - container-pubkey-symlinks.sh
   - mask-nsresourced.sh
+  - set-crypto-policy.sh

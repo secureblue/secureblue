@@ -12,7 +12,9 @@ if [[ ! -f "/usr/bin/rpm-ostree" ]]; then
     exit 1
 fi
 
-[[ "${UID}" -eq 0 ]] || { echo "This script must be run as root."; exit 1;}
+[[ "${UID}" -eq 0 ]] || {
+    echo "This script must be run as root."; exit 1
+}
 
 if [[ ! "$(grep -cEv '^[[:space:]]*(#|$)' "/etc/crypttab")" -eq 1 ]]; then
     echo "Multi-drive setups are not supported."
@@ -22,14 +24,14 @@ fi
 echo "WARNING: LUKS drive encryption must have been enabled at install time for this script to run."
 echo ""
 echo "This script uses systemd-cryptenroll to enable FIDO2 unlock. You can review systemd-cryptenroll's manpage for more information." \
-"If you previously used TPM LUKS unlocking, ensure you run 'ujust remove-luks-tpm-unlock' AFTER running this script." \
-"Otherwise, the system will likely default to TPM unlocking on boot."
+    "If you previously used TPM LUKS unlocking, ensure you run 'ujust remove-luks-tpm-unlock' AFTER running this script." \
+    "Otherwise, the system will likely default to TPM unlocking on boot."
 echo ""
 echo "If you are using usbguard, plug in your hardware key, run 'usbguard list-devices'. Identify which number on the left is" \
-"your device then run 'usbguard allow-device <number> -p'. You must exit this script with ctrl-C and do this now, BEFORE proceeding"
+    "your device then run 'usbguard allow-device <number> -p'. You must exit this script with ctrl-C and do this now, BEFORE proceeding"
 echo ""
 echo "WARNING: This script is designed not to, but could clear stored secrets on your FIDO2 key. Ensure you have backup options for" \
-"any sites you may use FIDO2 based authentication on this key."
+    "any sites you may use FIDO2 based authentication on this key."
 echo ""
 read -p "Confirm you want to enable FIDO2 unlock? (y/N): " -n 1 -r
 echo
@@ -49,7 +51,7 @@ if [[ -z ${RD_LUKS_UUID:-} ]]; then
 fi
 
 # Check to make sure that the specified cmdline uuid exists.
-if ! grep -q "${RD_LUKS_UUID}" <<< "$(lsblk)" ; then
+if ! grep -q "${RD_LUKS_UUID}" <<<"$(lsblk)"; then
     printf "LUKS device not listed in block devices.\n"
     printf "Exiting...\n"
     exit 1
@@ -57,7 +59,7 @@ fi
 
 # Cut off the luks-
 LUKS_PREFIX="luks-"
-if grep -q ^"${LUKS_PREFIX}" <<< "${RD_LUKS_UUID}"; then
+if grep -q ^"${LUKS_PREFIX}" <<<"${RD_LUKS_UUID}"; then
     DISK_UUID=${RD_LUKS_UUID#"${LUKS_PREFIX}"}
 else
     echo "LUKS UUID format mismatch."
@@ -79,7 +81,7 @@ CRYPT_DISK_INFO=$(cryptsetup luksDump "${CRYPT_DISK}")
 # Note: we use { grep "Keyslot" || true; } below to mask the nonzero return code if fido2 has not been setup yet
 before_cryptenroll_keyslot=$(echo "${CRYPT_DISK_INFO}" | sed -n '/systemd-fido2$/,/Keyslot:/p' | { grep "Keyslot" || true; } | awk '{print $2}')
 
-if echo "${CRYPT_DISK_INFO}" | grep systemd-fido2 > /dev/null; then
+if echo "${CRYPT_DISK_INFO}" | grep systemd-fido2 >/dev/null; then
     echo "FIDO2 already present in LUKS keyslot ${before_cryptenroll_keyslot} of ${CRYPT_DISK}."
     read -p "Wipe it and re-enroll? (y/N): " -n 1 -r
     echo

@@ -6,4 +6,4 @@
 
 set -euo pipefail
 
-fwupdmgr get-updates --json | jq -e '.Devices != []' > /dev/null
+fwupdmgr get-updates --json | jq -e '.Devices != []' >/dev/null

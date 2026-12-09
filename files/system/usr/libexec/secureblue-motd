@@ -41,19 +41,19 @@ week=$((7 * 24 * 60 * 60))
 tip=''
 if [[ "${is_deprecated}" == 'true' ]]; then
     tip="${bold}You are on a deprecated image, rebase: ${reset}${link}https://github.com/secureblue/secureblue/blob/live/files/system/usr/libexec/deprecated-images.json.md${reset}"
-elif ujust enroll-secure-boot-keys status | grep -Fq "Status: not enrolled"; then
+elif [[ "$(ujust enroll-secure-boot-keys status)" == "Status: not enrolled" ]]; then
     tip="${bold}Secure Boot key is not enrolled! Run ${reset}${slight_red} ujust enroll-secure-boot-keys ${reset}${bold} to resolve this issue. More information: ${reset}${link}https://secureblue.dev/faq#new-key${reset}"
 elif [[ -z "${image_tag}" ]]; then
     tip="${bold}You are missing an image tag, which is unsupported by secureblue. Rebase to the ${reset}${slight_red} latest ${reset}${bold} tag to ensure you continue to receive updates.${reset}"
 elif [[ "${image_tag}" != "latest" && "${image_tag}" != "uki" && "${image_tag}" != "latest-uki" ]]; then
     tip="${bold}You are on a specific tag, which is unsupported by secureblue. Rebase to the ${reset}${slight_red} latest ${reset}${bold} tag to ensure you continue to receive updates.${reset}"
-elif (( difference >= week )); then
+elif ((difference >= week)); then
     tip="${bold}Your current image is over 1 week old, run ${reset}${slight_red} ujust update-system ${reset}${reset}"
 elif [[ "${image_tag}" == "uki" || "${image_tag}" == "latest-uki" ]]; then
     tip="${bold}UKI images are currently experimental.${reset}"
 fi
 
-cat << EOF
+cat <<EOF
 
   ${header} Welcome to secureblue! ${reset}
 
@@ -71,7 +71,7 @@ if [[ -n "${tip}" ]]; then
     echo
     echo -e "  ${tip}"
 fi
-cat << EOF
+cat <<EOF
 
   • ${bold}Release notifications:${reset} ${link}https://secureblue.dev/faq#release${reset}
   • ${bold}Report an issue:${reset} ${link}https://github.com/secureblue/secureblue/issues${reset}

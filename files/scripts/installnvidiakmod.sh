@@ -54,7 +54,7 @@ akmods --force --kernels "${KERNEL_VERSION}" --kmod "nvidia"
 
 mv /usr/sbin/akmodsbuild.backup /usr/sbin/akmodsbuild
 
-modinfo /usr/lib/modules/"${KERNEL_VERSION}"/extra/nvidia/nvidia{,-drm,-modeset,-peermem,-uvm}.ko.xz > /dev/null || \
+modinfo /usr/lib/modules/"${KERNEL_VERSION}"/extra/nvidia/nvidia{,-drm,-modeset,-peermem,-uvm}.ko.xz >/dev/null ||
     { cat /var/cache/akmods/nvidia/*.failed.log && exit 1; }
 
 # View license information

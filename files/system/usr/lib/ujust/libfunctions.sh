@@ -12,7 +12,7 @@
 # CHOICE=$(Choice option1 option2 "option 3")
 # *user selects "option 3"*
 # echo "$CHOICE" will return "option 3"
-function Choose (){
+function Choose() {
     CHOICE=$(ugum choose "$@")
     echo "${CHOICE}"
 }
@@ -25,7 +25,7 @@ function Choose (){
 # echo "$CHOICE" will return "1"
 # 0 = Yes
 # 1 = No
-function Confirm (){
+function Confirm() {
     ugum confirm "$@"
     echo $?
 }

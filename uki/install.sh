@@ -371,7 +371,7 @@ if [[ "${secure_boot}" != "2" ]]; then
     # Install shim.
     # Install the shim EFI binaries.
     cp "${shim_dir}"/BOOT/* /mnt/boot/EFI/BOOT/
-    cp -r "${shim_dir}/fedora" /mnt/boot/EFI/
+    cp -R "${shim_dir}/fedora" /mnt/boot/EFI/
     # mmx64.efi is MokManager, and we want it to run by default.
     cp "${shim_dir}/fedora/mmx64.efi" /mnt/boot/EFI/BOOT/
     # Rename systemd-boot to grubx64.efi as this is hardcoded into shim.

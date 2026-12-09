@@ -25,29 +25,29 @@ cp -a files/system/usr files/system/etc sysext-tmp
 justfiles=(files/justfiles/common/*.just)
 
 case "${image_name}" in
-    cosmic-*)
-        cp -a files/system/{cosmic,desktop}/* sysext-tmp
-        justfiles+=(files/justfiles/desktop/*.just)
-        ;;
-    kinoite-*)
-        cp -a files/system/{kinoite,desktop}/* sysext-tmp
-        justfiles+=(files/justfiles/desktop/*.just files/justfiles/kinoite.just)
-        ;;
-    sericea-*)
-        cp -a files/system/{sericea,desktop}/* sysext-tmp
-        justfiles+=(files/justfiles/desktop/*.just)
-        ;;
-    silverblue-*)
-        cp -a files/system/{silverblue,desktop}/* sysext-tmp
-        justfiles+=(files/justfiles/desktop/*.just files/justfiles/silverblue.just)
-        ;;
-    iot-*|securecore-*)
-        cp -a files/system/server/* sysext-tmp
-        ;;
-    *)
-        echo "Unknown image name '${image_name}'" >&2
-        exit 1
-        ;;
+cosmic-*)
+    cp -a files/system/{cosmic,desktop}/* sysext-tmp
+    justfiles+=(files/justfiles/desktop/*.just)
+    ;;
+kinoite-*)
+    cp -a files/system/{kinoite,desktop}/* sysext-tmp
+    justfiles+=(files/justfiles/desktop/*.just files/justfiles/kinoite.just)
+    ;;
+sericea-*)
+    cp -a files/system/{sericea,desktop}/* sysext-tmp
+    justfiles+=(files/justfiles/desktop/*.just)
+    ;;
+silverblue-*)
+    cp -a files/system/{silverblue,desktop}/* sysext-tmp
+    justfiles+=(files/justfiles/desktop/*.just files/justfiles/silverblue.just)
+    ;;
+iot-* | securecore-*)
+    cp -a files/system/server/* sysext-tmp
+    ;;
+*)
+    echo "Unknown image name '${image_name}'" >&2
+    exit 1
+    ;;
 esac
 
 if [[ "${image_name}" == *-nvidia-* ]]; then
@@ -58,7 +58,7 @@ fi
 for justfile_src in "${justfiles[@]}"; do
     justfile_dest="/usr/share/bluebuild/${justfile_src#files/}"
     install -Dp -m 0644 "${justfile_src}" "sysext-tmp${justfile_dest}"
-    printf 'import "%s"\n' "${justfile_dest}" >> sysext-tmp/usr/share/ublue-os/just/60-custom.just
+    printf 'import "%s"\n' "${justfile_dest}" >>sysext-tmp/usr/share/ublue-os/just/60-custom.just
 done
 
 chmod -R u=rwX,go=rX sysext-tmp

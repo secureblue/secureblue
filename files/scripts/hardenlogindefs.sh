@@ -8,4 +8,4 @@ set -euo pipefail
 
 PATCH_ARGS=("--forward" "--strip=1" "--no-backup-if-mismatch")
 
-patch /etc/login.defs "${PATCH_ARGS[@]}" < hardenlogindefs.patch
+patch /etc/login.defs "${PATCH_ARGS[@]}" <hardenlogindefs.patch

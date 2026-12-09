@@ -15,7 +15,7 @@ PRIVATE_KEY_PATH='/tmp/certs/private_key.priv'
 openssl x509 -in "${PUBLIC_KEY_DER_PATH}" -out "${PUBLIC_KEY_CRT_PATH}"
 
 SIGNING_KEY='./certs/signing_key.pem'
-cat "${PRIVATE_KEY_PATH}" <(echo) "${PUBLIC_KEY_CRT_PATH}" >> "${SIGNING_KEY}"
+cat "${PRIVATE_KEY_PATH}" <(echo) "${PUBLIC_KEY_CRT_PATH}" >>"${SIGNING_KEY}"
 
 sign_module() {
     local module="$1"
@@ -30,18 +30,18 @@ for module in "/usr/lib/modules/${KERNEL_VERSION}/extra/nvidia"/*.ko*; do
     module_basename="${module%.*}"
     module_suffix=".${module##*.}"
     case "${module_suffix}" in
-        .xz)
-            xz --decompress "${module}"
-            sign_module "${module_basename}"
-            xz -C crc32 -f "${module_basename}"
-            ;;
-        .gz)
-            gzip -d "${module}"
-            sign_module "${module_basename}"
-            gzip -9f "${module_basename}"
-            ;;
-        *)
-            sign_module "${module}"
-            ;;
+    .xz)
+        xz --decompress "${module}"
+        sign_module "${module_basename}"
+        xz -C crc32 -f "${module_basename}"
+        ;;
+    .gz)
+        gzip -d "${module}"
+        sign_module "${module_basename}"
+        gzip -9f "${module_basename}"
+        ;;
+    *)
+        sign_module "${module}"
+        ;;
     esac
 done

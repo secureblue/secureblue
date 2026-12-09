@@ -7,4 +7,4 @@
 set -euo pipefail
 
 umask 022
-echo 'libhardened_malloc.so libno_rlimit_as.so' > /etc/ld.so.preload
+echo 'libhardened_malloc.so libno_rlimit_as.so' >/etc/ld.so.preload

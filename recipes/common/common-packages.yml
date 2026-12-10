@@ -30,6 +30,7 @@ install:
     - rsync
     - just
     - unar
+    - dnf5-plugins
 
     # signing deps
     - sbsigntools

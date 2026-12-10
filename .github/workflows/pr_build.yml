@@ -30,7 +30,7 @@ jobs:
 
     steps:
       - name: Enable egress auditing
-        uses: step-security/harden-runner@v2.22.4
+        uses: step-security/harden-runner@v2.23.0
         with:
           egress-policy: block
           # Do not edit directly. Instead:
@@ -91,6 +91,14 @@ jobs:
 
             # Fedora archive
             fedoraproject-updates-archive.fedoraproject.org:443
+
+            # Fedora Bodhi and related systems
+            bodhi.fedoraproject.org:443
+            id.fedoraproject.org:443
+            koji.fedoraproject.org:443
+            kojipkgs.fedoraproject.org:443
+            src.fedoraproject.org:443
+            wildcard.fedoraproject.org:443
 
             # Pull various cosign pubkeys
             raw.githubusercontent.com:443
@@ -204,7 +212,7 @@ jobs:
           KERNEL_PRIVKEY: ${{ steps.test_keys.outputs.kernel_privkey }}
         with:
           # renovate: datasource=github-releases depName=blue-build/cli
-          cli_version: v0.9.41
+          cli_version: v0.9.42
           recipe: ${{ inputs.recipe }}
           push: false
           registry_token: ${{ github.token }}

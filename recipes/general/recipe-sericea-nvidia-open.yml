@@ -19,7 +19,8 @@ platforms:
 
 modules:
   - from-file: common/nvidia-install.yml
-  - from-file: common/final-modules.yml
   - type: script
+    source: ghcr.io/blue-build/modules@sha256:5ae75be8ac0215cb89b80bd4e4e606744b799706722c21ba357f8257ddd71a12
     scripts:
       - setswaynvidiaenvironment.sh
+  - from-file: common/final-modules.yml

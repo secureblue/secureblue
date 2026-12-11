@@ -13,6 +13,6 @@ echo '
 
 options nvidia-drm modeset=1 fbdev=1
 
-' > /usr/lib/modprobe.d/nvidia-modeset.conf
+' >/usr/lib/modprobe.d/nvidia-modeset.conf
 
 cp /usr/lib/modprobe.d/nvidia-modeset.conf /etc/modprobe.d/nvidia-modeset.conf

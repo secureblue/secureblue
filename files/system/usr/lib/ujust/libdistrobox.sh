@@ -10,7 +10,7 @@
 ## Create an ubuntu distrobox named someubuntubox with no custom homedir and unshare network namespace
 ## ($3 is required if supplying extra args, using "" makes the function skip it)
 # Distrobox "ubuntu:latest" "someubuntubox" "" --unshare-ns
-function Distrobox (){
+function Distrobox() {
     IMAGE="$1"
     NAME="$2"
     HOMEDIR=""
@@ -42,7 +42,7 @@ function Distrobox (){
 # Assemble confirm "" ubuntu
 ## Remove a container defined in the default ini manifest
 # Assemble rm "" ubuntu
-function Assemble(){
+function Assemble() {
     # Set defaults
     ACTION="create"
     FILE="/etc/distrobox/distrobox.ini"
@@ -102,7 +102,7 @@ function Assemble(){
 # AssembleList prompt create "$HOME/distrobox.ini"
 ## Parse a distrobox.ini manifest and create ubuntu container without confirmation
 # AssembleList ubuntu noconfirmcreate "$HOME/distrobox.ini"
-function AssembleList (){
+function AssembleList() {
     # Set defaults
     FILE="$3"
     ACTION="create"

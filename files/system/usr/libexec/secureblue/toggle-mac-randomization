@@ -24,7 +24,7 @@ else
         randomization_level=stable
         echo "Selected state: per-network (stable)"
     fi
-    cat <<EOL > "${RAND_MAC_FILE}"
+    cat <<EOL >"${RAND_MAC_FILE}"
 [device-mac-randomization]
 # "yes" is already the default for scanning
 wifi.scan-rand-mac-address=yes

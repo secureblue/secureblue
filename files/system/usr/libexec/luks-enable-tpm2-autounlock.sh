@@ -13,8 +13,9 @@ if [[ ! -f "/usr/bin/rpm-ostree" ]]; then
     exit 1
 fi
 
-
-[[ "${UID}" -eq 0 ]] || { echo "This script must be run as root."; exit 1;}
+[[ "${UID}" -eq 0 ]] || {
+    echo "This script must be run as root."; exit 1
+}
 
 echo "WARNING: Do NOT use this if your CPU is vulnerable to faulTPM."
 echo "All AMD Zen2 and Zen3 processors are known to be affected."
@@ -44,7 +45,7 @@ if [[ -z ${RD_LUKS_UUID:-} ]]; then
 fi
 
 # Check to make sure that the specified cmdline uuid exists.
-if ! grep -q "${RD_LUKS_UUID}" <<< "$(lsblk)" ; then
+if ! grep -q "${RD_LUKS_UUID}" <<<"$(lsblk)"; then
     printf "LUKS device not listed in block devices.\n"
     printf "Exiting...\n"
     exit 1
@@ -52,7 +53,7 @@ fi
 
 # Cut off the luks-
 LUKS_PREFIX="luks-"
-if grep -q ^"${LUKS_PREFIX}" <<< "${RD_LUKS_UUID}"; then
+if grep -q ^"${LUKS_PREFIX}" <<<"${RD_LUKS_UUID}"; then
     DISK_UUID=${RD_LUKS_UUID#"${LUKS_PREFIX}"}
 else
     echo "LUKS UUID format mismatch."
@@ -73,7 +74,7 @@ fi
 CRYPT_DISK_INFO=$(cryptsetup luksDump "${CRYPT_DISK}")
 existing_KEYSLOT=$(echo "${CRYPT_DISK_INFO}" | sed -n '/systemd-tpm2$/,/Keyslot:/p' | { grep "Keyslot" || true; } | awk '{print $2}')
 
-if echo "${CRYPT_DISK_INFO}" | grep systemd-tpm2 > /dev/null; then
+if echo "${CRYPT_DISK_INFO}" | grep systemd-tpm2 >/dev/null; then
     echo "TPM2 already present in LUKS keyslot ${existing_KEYSLOT} of ${CRYPT_DISK}."
     read -p "Wipe it and re-enroll? (y/N): " -n 1 -r
     echo
@@ -104,7 +105,6 @@ fi
 
 echo
 echo "TPM2 LUKS unlock configured."
-
 
 # References:
 #  https://www.reddit.com/r/Fedora/comments/uo4ufq/any_way_to_get_systemdcryptenroll_working_on/

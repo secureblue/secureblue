@@ -17,8 +17,7 @@ dnf remove -y papers-thumbnailer
 rm -f /usr/lib64/qt6/plugins/kf6/thumbcreator/gsthumbnail.so
 rm -f /usr/lib64/tumbler-1/plugins/tumbler-poppler-thumbnailer.so
 
-if grep -rq application/pdf /usr/share/thumbnailers /usr/lib64/qt6/plugins/kf6/thumbcreator /usr/lib64/tumbler-1/plugins 2> /dev/null
-then
+if grep -rq application/pdf /usr/share/thumbnailers /usr/lib64/qt6/plugins/kf6/thumbcreator /usr/lib64/tumbler-1/plugins 2>/dev/null; then
     echo "Failed to remove all pdf thumbnailers"
     exit 1
 fi

@@ -12,13 +12,15 @@ if [[ ! -f "/usr/bin/rpm-ostree" ]]; then
     exit 1
 fi
 
-[[ "${UID}" -eq 0 ]] || { echo "This script must be run as root."; exit 1;}
+[[ "${UID}" -eq 0 ]] || {
+    echo "This script must be run as root."; exit 1
+}
 
 echo "WARNING: This script will remove ALL currently configured FIDO2 LUKS unlock slots."
 echo ""
 echo "This script utilizes systemd-cryptenroll for removing FIDO2 unlock. You can review systemd-cryptenroll's manpage for more information." \
-"This will modify your system and disable FIDO2 unlock of your LUKS partition. This script is designed to work with its corresponding secureblue" \
-"FIDO2 enable script. If you manually enabled FIDO2 unlock, you may need to manually edit /etc/crypttab or restore a known good backup you may have created."
+    "This will modify your system and disable FIDO2 unlock of your LUKS partition. This script is designed to work with its corresponding secureblue" \
+    "FIDO2 enable script. If you manually enabled FIDO2 unlock, you may need to manually edit /etc/crypttab or restore a known good backup you may have created."
 echo ""
 echo "INFO: If no other non-FIDO2 slot is currently configured, the script will fail. This is a safety precaution systemd-cryptenroll implements."
 echo "WARNING: If you have not added an additional method, the recovery key will be the only available unlock method after this script is run."
@@ -40,7 +42,7 @@ if [[ -z ${RD_LUKS_UUID:-} ]]; then
 fi
 
 # Check to make sure that the specified cmdline uuid exists.
-if ! grep -q "${RD_LUKS_UUID}" <<< "$(lsblk)" ; then
+if ! grep -q "${RD_LUKS_UUID}" <<<"$(lsblk)"; then
     printf "LUKS device not listed in block devices.\n"
     printf "Exiting...\n"
     exit 1
@@ -48,7 +50,7 @@ fi
 
 # Cut off the luks-
 LUKS_PREFIX="luks-"
-if grep -q ^"${LUKS_PREFIX}" <<< "${RD_LUKS_UUID}"; then
+if grep -q ^"${LUKS_PREFIX}" <<<"${RD_LUKS_UUID}"; then
     DISK_UUID=${RD_LUKS_UUID#"${LUKS_PREFIX}"}
 else
     echo "LUKS UUID format mismatch."
@@ -74,7 +76,7 @@ if [[ -f /etc/crypttab.known-good ]]; then
 fi
 
 ## Wipe luks slot
-if cryptsetup luksDump "${CRYPT_DISK}" | grep systemd-fido2 > /dev/null; then
+if cryptsetup luksDump "${CRYPT_DISK}" | grep systemd-fido2 >/dev/null; then
     echo "Wiping systemd-fido2 from LUKS on ${CRYPT_DISK}"
     systemd-cryptenroll --wipe-slot=fido2 "${CRYPT_DISK}"
 else

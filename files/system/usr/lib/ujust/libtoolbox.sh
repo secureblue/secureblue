@@ -7,7 +7,7 @@
 # Toolbox create "quay.io/toolbx-images/debian-toolbox:unstable" "debian-unstable"
 ## Create an ubuntu toolbox and provide an authfile to authenticate with the registry
 # Toolbox create "ubuntu:22.04" --authfile "/path/to/file"
-function Toolbox (){
+function Toolbox() {
     # Get the action we want to do
     local ACTION="$1"
     # Get the "image" argument, we use this as an abstraction layer
@@ -49,7 +49,7 @@ function Toolbox (){
 # ToolboxAssemble confirm "/etc/toolbox/toolbox.ini" ubuntu-toolbox-22.04
 ## Remove a container defined in the default ini manifest
 # ToolboxAssemble rm "/etc/toolbox/toolbox.ini" ubuntu-toolbox-22.04
-function ToolboxAssemble (){
+function ToolboxAssemble() {
     # Set defaults
     local ACTION="create"
     local FILE="/etc/toolbox/toolbox.ini"
@@ -89,8 +89,7 @@ function ToolboxAssemble (){
 
         # Run the toolbox assemble command
         #toolbox assemble "$ACTION" --file "$FILE" --replace
-        for CONTAINER in ${CONTAINERS}
-        do
+        for CONTAINER in ${CONTAINERS}; do
             # Get the image for the container
             IMAGE=$(grep -A1 -P "\[${CONTAINER}\]" "${FILE}" | grep "image" | sed 's/image=//')
 
@@ -128,7 +127,7 @@ function ToolboxAssemble (){
 # ToolboxAssembleList prompt create "$HOME/toolbox.ini"
 ## Parse a toolbox.ini manifest and create ubuntu container without confirmation
 # ToolboxAssembleList ubuntu-toolbox-22.04 noconfirmcreate "$HOME/toolbox.ini"
-function ToolboxAssembleList (){
+function ToolboxAssembleList() {
     # Set defaults
     local FILE="$3"
     local ACTION="create"

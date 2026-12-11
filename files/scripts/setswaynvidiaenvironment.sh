@@ -40,4 +40,4 @@ WLR_RENDERER=vulkan
 # Source: https://github.com/swaywm/wlroots/issues/1464
 _JAVA_AWT_WM_NONREPARENTING=1
 
-' > /etc/sway/environment
+' >/etc/sway/environment

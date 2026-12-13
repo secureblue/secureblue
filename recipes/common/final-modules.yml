@@ -13,6 +13,7 @@ modules:
       - removesuid.sh
       - enable-preset-services.sh
       - removesudo.sh
+      - openpax_flags.py
       - ensure-packages-absent.sh
       - check-selinux-fcontext.sh
       - libdnf5-clear-history.sh

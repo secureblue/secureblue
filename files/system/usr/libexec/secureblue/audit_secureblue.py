@@ -23,6 +23,7 @@ import traceback
 from pathlib import Path
 from typing import Final, assert_never
 
+import yaml
 from audit_flatpak import check_flatpak_permissions, parse_flatpak_permissions
 from audit_utils import (
     analyze_active_container_policy,
@@ -1294,6 +1295,47 @@ def audit_flatpak_remotes():
         else:
             status = PASS
         yield Report(_("Auditing flatpak remote {0}").format(name), status, notes=note)
+
+
+@audit
+@categorize("flatpak", SKIP_IF_ROOT)
+def audit_flatpak_browsers():
+    """Ensure no web browsers are installed through Flatpak."""
+    if not command_succeeds("command", "-v", "flatpak"):
+        return
+
+    status = PASS
+    notes = []
+    recs = []
+
+    try:
+        with open("/usr/share/secureblue/etc/bazaar/blocklist.yaml") as blocklist:
+            blocked_browsers: list[str] = yaml.safe_load(blocklist)["blocklists"][0]["block"]
+
+        flatpaks = set(
+            command_stdout("flatpak", "list", "--app", "--columns=application").splitlines()
+        )
+        for app in sorted(flatpaks):
+            if not app:
+                continue
+            if app in blocked_browsers:
+                status = status.downgrade_to(FAIL)
+                note = Note(
+                    _("{0} is a web browser whose sandbox is degraded by Flatpak.").format(app),
+                    FAIL,
+                )
+                notes.append(note)
+                recs.append(
+                    "\n".join([note.text, _("To uninstall it, run:"), f"$ flatpak uninstall {app}"])
+                )
+    except FileNotFoundError:
+        status = UNKNOWN
+        note = Note(_("Flatpak is installed, but the browser list could not be found."), UNKNOWN)
+        notes.append(note)
+
+    yield Report(
+        _("Ensuring no web browsers are installed through Flatpak"), status, notes=notes, recs=recs
+    )
 
 
 @audit

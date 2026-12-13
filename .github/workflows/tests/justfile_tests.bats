@@ -9,7 +9,6 @@ setup() {
     sudo mkdir -p /usr/share/bluebuild/justfiles/
     sudo mkdir -p /usr/lib/ujust/
 
-
     sudo cp -fr files/system/usr/lib/ujust /usr/lib/ujust
     sudo cp -fr files/system/usr/libexec/secureblue /usr/libexec/secureblue
     sudo cp -f files/system/usr/bin/ujust /usr/bin/ujust

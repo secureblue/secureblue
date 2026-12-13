@@ -25,6 +25,11 @@ repos:
       - id: ty
         args: [--isolated]
 
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: f610ff2b04f2e83e576ee003a985cff981e338fe # v3.15.0-1
+    hooks:
+      - id: shfmt
+
   - repo: local
     hooks:
       # We use a local hook rather than the official ShellCheck pre-commit hook

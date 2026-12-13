@@ -13,7 +13,9 @@ if [[ ! -f "/usr/bin/rpm-ostree" ]]; then
     exit 1
 fi
 
-[[ "${UID}" -eq 0 ]] || { echo "This script must be run as root."; exit 1;}
+[[ "${UID}" -eq 0 ]] || {
+    echo "This script must be run as root."; exit 1
+}
 
 echo "This script utilizes systemd-cryptenroll for removing TPM2 unlock."
 echo "You can review systemd-cryptenroll's manpage for more information."
@@ -36,7 +38,7 @@ if [[ -z ${RD_LUKS_UUID:-} ]]; then
 fi
 
 # Check to make sure that the specified cmdline uuid exists.
-if ! grep -q "${RD_LUKS_UUID}" <<< "$(lsblk)" ; then
+if ! grep -q "${RD_LUKS_UUID}" <<<"$(lsblk)"; then
     printf "LUKS device not listed in block devices.\n"
     printf "Exiting...\n"
     exit 1
@@ -44,7 +46,7 @@ fi
 
 # Cut off the luks-
 LUKS_PREFIX="luks-"
-if grep -q ^"${LUKS_PREFIX}" <<< "${RD_LUKS_UUID}"; then
+if grep -q ^"${LUKS_PREFIX}" <<<"${RD_LUKS_UUID}"; then
     DISK_UUID=${RD_LUKS_UUID#"${LUKS_PREFIX}"}
 else
     echo "LUKS UUID format mismatch."
@@ -63,7 +65,7 @@ if [[ ! -L "${CRYPT_DISK}" ]]; then
 fi
 
 ## Wipe luks slot
-if cryptsetup luksDump "${CRYPT_DISK}" | grep systemd-tpm2 > /dev/null; then
+if cryptsetup luksDump "${CRYPT_DISK}" | grep systemd-tpm2 >/dev/null; then
     echo "Wiping systemd-tpm2 from LUKS on ${CRYPT_DISK}"
     systemd-cryptenroll --wipe-slot=tpm2 "${CRYPT_DISK}"
 else

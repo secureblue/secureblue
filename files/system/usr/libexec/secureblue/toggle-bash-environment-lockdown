@@ -17,7 +17,8 @@ if [[ ! -d "${user_home}" ]]; then
     exit 1
 fi
 
-if lsattr "${user_home}/.bashrc" 2>/dev/null | awk '{print $1}' | grep -q 'i'; then
+pattern='^[[:blank:]]*[^[:blank:]]*i'
+if attrs=$(lsattr "${user_home}/.bashrc" 2>/dev/null) && [[ "${attrs}" =~ ${pattern} ]]; then
     pending_status="unlocked"
 else
     pending_status="locked"

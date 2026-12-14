@@ -4,7 +4,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-
 ##################################################################
 # This is a helper script to provide a basic fallback replacement
 # for just commands and bash scripts that want to use gum in uBlue
@@ -27,8 +26,7 @@ fi
 
 # If $MENU is set
 if [[ -n ${MENU} ]]; then
-    for BIN in "${SUPPORTED_HANDLERS[@]}"
-    do
+    for BIN in "${SUPPORTED_HANDLERS[@]}"; do
         if [[ "${BIN}" == "${MENU}" ]]; then
             HANDLER=${BIN}
         fi
@@ -36,7 +34,7 @@ if [[ -n ${MENU} ]]; then
 fi
 
 # Logic for what to do if gum is not installed
-function noGum () {
+function noGum() {
     if [[ -z "$1" ]]; then
         # If no arguments are provided then error with
         echo "ugum supports only choose or confirm as the first argument!"
@@ -68,7 +66,7 @@ function noGum () {
 }
 
 # Implements a generic bash choice dialog
-function choose_Generic () {
+function choose_Generic() {
     # Change PS3 to our select prompt
     PS3='Please enter your choice: '
 
@@ -76,8 +74,7 @@ function choose_Generic () {
     OPTIONS=()
 
     # Parse the arguments for the ones we support and care about
-    for arg in "$@"
-    do
+    for arg in "$@"; do
         # If the argument does not start with -
         if [[ ! ${arg} =~ ^- ]]; then
             OPTIONS+=("${arg}")
@@ -85,23 +82,22 @@ function choose_Generic () {
     done
 
     # Make a select prompt in bash
-    select opt in "${OPTIONS[@]}"
-    do
+    select opt in "${OPTIONS[@]}"; do
         case ${opt} in
-            "")
-                # Invalid options print to STDERR and then loops back for the user to select again
-                echo "Invalid option ${REPLY}" >&2
-                ;;
-            "${opt}")
-                echo "${opt}"
-                break
-                ;;
+        "")
+            # Invalid options print to STDERR and then loops back for the user to select again
+            echo "Invalid option ${REPLY}" >&2
+            ;;
+        "${opt}")
+            echo "${opt}"
+            break
+            ;;
         esac
     done
 }
 
 # Implements a choice dialog using fzf
-function choose_Fzf () {
+function choose_Fzf() {
     # Change our select prompt
     PROMPT='Please select your choice: '
 
@@ -109,8 +105,7 @@ function choose_Fzf () {
     local OPTIONS
 
     # Parse the arguments for the ones we support and care about
-    for arg in "$@"
-    do
+    for arg in "$@"; do
         # If the argument does not start with -
         if [[ ! ${arg} =~ ^- ]]; then
             if [[ "${OPTIONS}" == "" ]]; then
@@ -126,13 +121,12 @@ function choose_Fzf () {
 }
 
 # Implements a generic bash confirm dialog
-function confirm_Generic () {
+function confirm_Generic() {
     # Set default prompt
     PROMPT="Are you sure?"
 
     # Parse the arguments for the ones we support and care about
-    for arg in "$@"
-    do
+    for arg in "$@"; do
         if [[ ! ${arg} =~ ^- ]]; then
             PROMPT="${arg}"
         fi
@@ -144,7 +138,7 @@ function confirm_Generic () {
 }
 
 # Implements a confirm dialog in fzf
-function confirm_Fzf () {
+function confirm_Fzf() {
     PROMPT=$(confirm_getPrompt "$@")
 
     # Make the confirm prompt using fzf and read response
@@ -153,13 +147,12 @@ function confirm_Fzf () {
 }
 
 # Gets the prompt for the confirm dialog, with a fallback to "Are you sure?"
-function confirm_getPrompt () {
+function confirm_getPrompt() {
     # Set default prompt
     PROMPT="Are you sure?"
 
     # Parse the arguments for the ones we support and care about
-    for arg in "$@"
-    do
+    for arg in "$@"; do
         if [[ ! ${arg} =~ ^- ]]; then
             PROMPT="${arg}"
         fi
@@ -170,20 +163,20 @@ function confirm_getPrompt () {
 }
 
 # Parse the confirm response and translate it the same exit codes gum uses
-function confirm_Parse () {
+function confirm_Parse() {
     case "$@" in
-        [Yy]*)
-            # Use exit code 0 for yes, just like gum
-            exit 0
-            ;;
-        [Nn]*)
-            # Use exit code 1 for no, just like gum
-            exit 1
-            ;;
-        *)
-            # Default exit code is 0
-            exit 0
-            ;;
+    [Yy]*)
+        # Use exit code 0 for yes, just like gum
+        exit 0
+        ;;
+    [Nn]*)
+        # Use exit code 1 for no, just like gum
+        exit 1
+        ;;
+    *)
+        # Default exit code is 0
+        exit 0
+        ;;
     esac
 }
 

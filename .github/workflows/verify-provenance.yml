@@ -29,7 +29,7 @@ jobs:
           version: 1.4.0
 
       - name: Install slsa-verifier
-        uses: slsa-framework/actions/install/verifier@v0.2.2
+        uses: slsa-framework/actions/install/verifier@v0.2.3
         with:
           # renovate: datasource=github-releases depName=slsa-framework/verifier
           version: v0.1.2

@@ -48,7 +48,7 @@ jobs:
       packages: write # Needed to publish images
     steps:
       - name: Enable egress auditing
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: block
           # Do not edit directly. Instead:
@@ -407,7 +407,7 @@ jobs:
       actions: read # to detect the Github Actions environment
       contents: read
       id-token: write # to create OIDC tokens for signing
-    uses: slsa-framework/actions/.github/workflows/attest_actions.yml@v0.2.2 # zizmor: ignore[unpinned-uses]
+    uses: slsa-framework/actions/.github/workflows/attest_actions.yml@v0.2.3 # zizmor: ignore[unpinned-uses]
     with:
       build-from-source: false
       # renovate: datasource=github-releases depName=slsa-framework/attester

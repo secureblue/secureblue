@@ -29,9 +29,9 @@ check-flatpak-remotes() {
 check-installed-flatpaks() {
     installed_flatpaks=$(flatpak list --app --columns=application)
     installed_flatpaks_count=$(echo "${installed_flatpaks}" | wc -l)
-    if [[ "${installed_flatpaks}" = *'com.github.tchx84.Flatseal'*
-        && "${installed_flatpaks}" = *'io.github.kolunmi.Bazaar'*
-        && "${installed_flatpaks_count}" = '2' ]]; then
+    if [[ "${installed_flatpaks}" = *'com.github.tchx84.Flatseal'* &&
+        "${installed_flatpaks}" = *'io.github.kolunmi.Bazaar'* &&
+        "${installed_flatpaks_count}" = '2' ]]; then
         echo "Flatseal and Bazaar are installed."
     else
         test-fail "Installed Flatpaks were not as expected (Flatseal and Bazaar only)."
@@ -47,7 +47,6 @@ done
 
 # Wait a few seconds to give the services time to start
 sleep 20
-
 
 for service in "${services_to_check[@]}"; do
     systemd_service_name="secureblue-${service}-setup.service"

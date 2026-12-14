@@ -38,7 +38,7 @@ runs:
       uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       if: ${{ inputs.needs_cosign == 'true' }}
       with:
-        cosign-release: "v3.1.5"
+        cosign-release: "v3.1.6"
 
     - name: Install oras
       if: ${{ inputs.needs_slsa_oras == 'true' }}
@@ -49,7 +49,7 @@ runs:
 
     - name: Install slsa-verifier
       if: ${{ inputs.needs_slsa_oras == 'true' }}
-      uses: slsa-framework/actions/install/verifier@85f26c270f0c7a4d73515845349629a2dfd023f4 # v0.2.2
+      uses: slsa-framework/actions/install/verifier@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
       with:
         # renovate: datasource=github-releases depName=slsa-framework/verifier
         version: v0.1.2

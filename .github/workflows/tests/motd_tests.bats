@@ -11,7 +11,7 @@ setup() {
     sed --sandbox \
         -e "s@/usr/libexec/deprecated-images\\.json@${TEMP_TEST_DIR}/deprecated-images.json@g" \
         -e "s@/usr/bin/rpm-ostree@${TEMP_TEST_DIR}/rpm-ostree@g" \
-        files/system/usr/libexec/secureblue-motd > "${TEMP_TEST_DIR}/secureblue-motd"
+        files/system/usr/libexec/secureblue-motd >"${TEMP_TEST_DIR}/secureblue-motd"
     chmod +x "${TEMP_TEST_DIR}/secureblue-motd"
 }
 
@@ -21,7 +21,7 @@ teardown() {
 }
 
 mock_rpm_ostree_status() {
-    cat <<EOF > "${TEMP_TEST_DIR}/rpm-ostree"
+    cat <<EOF >"${TEMP_TEST_DIR}/rpm-ostree"
 #!/bin/sh
 cat <<'EOT'
 {"deployments":[{"container-image-reference":"ostree-image-signed:docker://ghcr.io/secureblue/$1","timestamp":$2}]}
@@ -31,7 +31,7 @@ EOF
 }
 
 mock_ujust() {
-    cat <<EOF > "${TEMP_TEST_DIR}/ujust"
+    cat <<EOF >"${TEMP_TEST_DIR}/ujust"
 #!/bin/sh
 cat <<'EOT'
 $1
@@ -46,7 +46,7 @@ EOF
     mock_rpm_ostree_status "${test_image_name}" "$(date +%s)"
     mock_ujust 'Status: enrolled' 0
     run secureblue-motd
-    (( status == 0 ))
+    ((status == 0))
     [[ "${output}" == *"Welcome to secureblue!"*"Your image is:"*"${test_image_name}"* ]]
     [[ ! "${output}" =~ 'deprecated image'|'not enrolled'|'unsupported'|'over 1 week old' ]]
 }
@@ -56,7 +56,7 @@ EOF
     mock_rpm_ostree_status "${test_image_name}" "$(date +%s)"
     mock_ujust 'Status: enrolled' 0
     run secureblue-motd
-    (( status == 0 ))
+    ((status == 0))
     [[ "${output}" == *"Welcome to secureblue!"*"Your image is:"*"${test_image_name}"* ]]
     [[ ${output} == *"You are on a deprecated image"* ]]
 }
@@ -66,7 +66,7 @@ EOF
     mock_rpm_ostree_status "${test_image_name}" "$(date +%s)"
     mock_ujust 'Status: not enrolled' 0
     run secureblue-motd
-    (( status == 0 ))
+    ((status == 0))
     [[ "${output}" == *"Welcome to secureblue!"*"Your image is:"*"${test_image_name}"* ]]
     [[ ${output} == *"Secure Boot key is not enrolled"* ]]
 }
@@ -76,7 +76,7 @@ EOF
     mock_rpm_ostree_status "${test_image_name}" "$(date +%s)"
     mock_ujust 'Status: enrolled' 0
     run secureblue-motd
-    (( status == 0 ))
+    ((status == 0))
     [[ "${output}" == *"Welcome to secureblue!"*"Your image is:"*"${test_image_name}"* ]]
     [[ ${output} == *"You are missing an image tag, which is unsupported by secureblue."* ]]
 }
@@ -86,7 +86,7 @@ EOF
     mock_rpm_ostree_status "${test_image_name}" "$(date +%s)"
     mock_ujust 'Status: enrolled' 0
     run secureblue-motd
-    (( status == 0 ))
+    ((status == 0))
     [[ "${output}" == *"Welcome to secureblue!"*"Your image is:"*"${test_image_name}"* ]]
     [[ ${output} == *"You are on a specific tag, which is unsupported by secureblue."* ]]
 }
@@ -96,7 +96,7 @@ EOF
     mock_rpm_ostree_status "${test_image_name}" "$(date -d '2 weeks ago' +%s)"
     mock_ujust 'Status: enrolled' 0
     run secureblue-motd
-    (( status == 0 ))
+    ((status == 0))
     [[ "${output}" == *"Welcome to secureblue!"*"Your image is:"*"${test_image_name}"* ]]
     [[ ${output} == *"Your current image is over 1 week old"*"ujust update-system"* ]]
 }

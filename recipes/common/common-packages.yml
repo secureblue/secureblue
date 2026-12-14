@@ -32,6 +32,7 @@ install:
     - just
     - unar
     - dnf5-plugins
+    - python3-rpm
 
     # signing deps
     - sbsigntools

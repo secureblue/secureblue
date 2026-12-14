@@ -359,41 +359,6 @@ def audit_container_policy():
 
 
 @audit
-def audit_unconfined_userns():
-    """Ensure unconfined-domain processes cannot create user namespaces."""
-    if command_stdout("ujust", "set-unconfined-userns", "status") == "disabled":
-        status = PASS
-        recs = None
-    else:
-        status = FAIL
-        rec_lines = [
-            _("Unconfined domain user namespace creation is permitted."),
-            _("To disallow it, run:"),
-            "$ ujust set-unconfined-userns off",
-        ]
-        recs = "\n".join(rec_lines)
-    yield Report(_("Ensuring unconfined user namespace creation disallowed"), status, recs=recs)
-
-
-@audit
-def audit_container_userns(state):
-    """Ensure container-domain processes cannot create user namespaces."""
-    status = PASS
-    recs = None
-    container_userns = command_stdout("ujust", "set-container-userns", "status") != "disabled"
-    state["container_userns_enabled"] = container_userns
-    if container_userns:
-        status = WARN
-        rec_lines = [
-            _("Container domain user namespace creation is permitted."),
-            _("To disallow it, run:"),
-            "$ ujust set-container-userns off",
-        ]
-        recs = "\n".join(rec_lines)
-    yield Report(_("Ensuring container user namespace creation disallowed"), status, recs=recs)
-
-
-@audit
 def audit_trivalent_flatpak_exec(state):
     """Ensure Trivalent cannot execute flatpaks (a confinement escape vector)."""
     if not state["image"].is_desktop():
@@ -469,7 +434,7 @@ def audit_anticheat(state):
 
 
 @audit
-@depends_on("audit_container_userns", "audit_anticheat")
+@depends_on("audit_anticheat")
 def audit_ptrace(state):
     """Ensure ptrace is forbidden."""
     ptrace_status = get_ptrace_status()
@@ -526,7 +491,7 @@ def audit_ptrace(state):
             ]
             rec = "\n".join(rec_lines)
         case PtraceStatus.CONTAINER_ONLY:
-            status = WARN if state["container_userns_enabled"] else INFO
+            status = WARN
             note_text = _("ptrace on child processes ({0}) is allowed inside containers.").format(
                 "ptrace_scope = 1"
             )
@@ -801,8 +766,7 @@ def audit_podman_auto_update():
 
 
 @audit
-@depends_on("audit_container_userns")
-def audit_podman_global_auto_update(state):
+def audit_podman_global_auto_update():
     """Ensure podman automatic updates are enabled globally."""
     status = PASS
     note = None
@@ -818,7 +782,7 @@ def audit_podman_global_auto_update(state):
             "$ systemctl enable --global --now podman-auto-update.timer",
         ]
         rec = "\n".join(rec_lines)
-    elif state["container_userns_enabled"] and command_succeeds(
+    elif command_succeeds(
         "systemctl", "--user", "is-failed", "--quiet", "podman-auto-update.service"
     ):
         status = status.downgrade_to(WARN)

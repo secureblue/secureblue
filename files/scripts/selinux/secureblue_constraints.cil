@@ -1,0 +1,19 @@
+;; SPDX-FileCopyrightText: Copyright 2025-2026 The Secureblue Authors
+;;
+;; SPDX-License-Identifier: Apache-2.0 OR MIT
+
+; Don't allow transitions from unconfined_r to a different role, with two
+; exceptions: transitioning into install_t, and transitioning from a container
+; runtime domain to a container domain.
+(constrain (process (transition dyntransition))
+           (or (neq r1 unconfined_r)
+               (or (eq r2 unconfined_r)
+                   (or (eq t2 install_t)
+                       (and (eq t1 container_runtime_domain)
+                            (eq t2 (container_domain spc_t)))))))
+
+
+; Don't allow transitions from a container domain to a non-container domain.
+(constrain (process (transition dyntransition))
+           (or (neq t1 (container_domain spc_t))
+               (eq t2 (container_domain spc_t))))

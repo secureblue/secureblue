@@ -23,9 +23,7 @@ case "${1-}" in
 esac
 
 if [[ ! -f /etc/ld.so.preload ]]; then
-    # shellcheck disable=SC2016
-    exec runcon --type=unconfined_t \
-        -- env PATH="${original_path}" /usr/bin/bash -p -c 'exec -- "$0" "$@"' "$@"
+    PATH="${original_path}" exec -- "$@"
 fi
 
 # If running as root, we only need a mount namespace.
@@ -33,8 +31,7 @@ if [[ "$(id -u)" == 0 ]]; then
     # shellcheck disable=SC2016
     inner_script='
     /usr/bin/mount --bind /dev/null /etc/ld.so.preload && \
-    exec /usr/bin/runcon --type=unconfined_t \
-        -- /usr/bin/bash -p -c '"'"'exec -- "$0" "$@"'"'"' "$0" "$@"
+    exec -- "$0" "$@"
     '
     exec unshare --mount \
         -- env PATH="${original_path}" /usr/bin/bash -p -c "${inner_script}" "$@"
@@ -44,16 +41,14 @@ fi
 # capabilities. Inside this namespace, we execute a script that does the
 # following:
 # 1. Bind-mount /etc/ld.so.preload to /dev/null
-# 2. Change the SELinux type of the process to unconfined_t
-# 3. Drop all capabilities
-# 4. Execute the wrapped command
+# 2. Drop all capabilities
+# 3. Execute the wrapped command
 
 # shellcheck disable=SC2016
 inner_script='
 /usr/bin/mount --bind /dev/null /etc/ld.so.preload && \
-exec /usr/bin/runcon --type=unconfined_t \
-    -- /usr/bin/capsh --iab= --noamb \
-        -- -p -c '"'"'exec -- "$0" "$@"'"'"' "$0" "$@"
+exec /usr/bin/capsh --iab= --noamb \
+    -- -p -c '"'"'exec -- "$0" "$@"'"'"' "$0" "$@"
 '
 
 exec unshare \

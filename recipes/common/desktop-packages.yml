@@ -25,6 +25,10 @@ install:
     - trivalent-selinux
     - ffmpegthumbnailer
 
+    # Missing from upstream
+    - pulseaudio-utils
+    - speech-dispatcher-utils
+
     # yubikey enablement
     - pam-u2f
     - pam_yubico
@@ -57,7 +61,7 @@ remove:
 replace:
   - from-repo: copr:copr.fedorainfracloud.org:secureblue:packages
     packages:
-      - old: fedora-logos
+      - old: generic-logos
         new: secureblue-logos
   - from-repo: fedora
     packages:

@@ -45,7 +45,7 @@ from auditor import (
     gettext_marker,
     global_audit,
 )
-from shared import kargs_hardening
+from shared import anticheat, kargs_hardening
 from shared.ptrace import YAMA_DOC_URL, PtraceStatus, get_ptrace_status
 from shared.utils import (
     BootcBackend,
@@ -135,7 +135,7 @@ def audit_sysctl():
                 permission_error = True
                 continue
             if sysctl == "kernel.printk" and actual == "15 3 3 3":
-                status = WARN
+                status = status.downgrade_to(WARN)
                 note_lines = [
                     _("{0} should be {1}, but is actually {2}.").format(sysctl, expected, actual),
                     _("This is likely due to a kernel fault, as documented in `{0}`.").format(
@@ -144,14 +144,15 @@ def audit_sysctl():
                 ]
                 notes.append(Note("\n".join(note_lines), WARN))
                 break
-            if not validate_sysctl(sysctl, actual, expected):
-                status = FAIL
+            sysctl_status = validate_sysctl(sysctl, actual, expected)
+            if sysctl_status != PASS:
+                status = status.downgrade_to(sysctl_status)
                 notes.append(
                     Note(
                         _("{0} should be {1}, but is actually {2}.").format(
                             sysctl, expected, actual
                         ),
-                        FAIL,
+                        sysctl_status,
                     )
                 )
                 break
@@ -353,10 +354,45 @@ def audit_trivalent_flatpak_exec(state):
 
 
 @audit
-@depends_on("audit_container_userns")
+def audit_anticheat(state):
+    """Check for security reductions to support anticheat"""
+    anticheat_conf_set = anticheat.SYSCTL_CONF_PATH.exists()
+    state["anticheat_conf_set"] = anticheat_conf_set
+    status = PASS
+    note = None
+    rec = None
+    if anticheat_conf_set:
+        status = WARN
+        note = Note(
+            _("The kernel tunable {0} has been reduced to support anticheat.").format(
+                "vm.mmap_rnd_bits"
+            ),
+            status,
+        )
+        rec_lines = [
+            note.text,
+            _("To disable anticheat support, run:"),
+            "$ ujust set-anticheat-support off",
+        ]
+        rec = "\n".join(rec_lines)
+    yield Report(
+        _("Checking for anticheat-related security degradations"), status, notes=note, recs=rec
+    )
+
+
+@audit
+@depends_on("audit_container_userns", "audit_anticheat")
 def audit_ptrace(state):
     """Ensure ptrace is forbidden."""
     ptrace_status = get_ptrace_status()
+    state["ptrace_allowed"] = ptrace_status != PtraceStatus.DISABLED
+    if state["anticheat_conf_set"]:
+        command_rec = (
+            _("To disable anticheat support and forbid ptrace, run:"),
+            "$ ujust set-anticheat-support off",
+        )
+    else:
+        command_rec = (_("To forbid ptrace, run:"), "$ ujust set-ptrace off")
     match ptrace_status:
         case PtraceStatus.DISABLED:
             status = PASS
@@ -385,8 +421,7 @@ def audit_ptrace(state):
                 note_text,
                 _("For more info on what this means, see:"),
                 YAMA_DOC_URL,
-                _("To forbid ptrace, run:"),
-                "$ ujust set-ptrace off",
+                *command_rec,
             ]
             rec = "\n".join(rec_lines)
         case PtraceStatus.ADMIN_ONLY:
@@ -399,8 +434,7 @@ def audit_ptrace(state):
                 note_text,
                 _("For more info on what this means, see:"),
                 YAMA_DOC_URL,
-                _("To forbid ptrace, run:"),
-                "$ ujust set-ptrace off",
+                *command_rec,
             ]
             rec = "\n".join(rec_lines)
         case PtraceStatus.CONTAINER_ONLY:
@@ -409,15 +443,10 @@ def audit_ptrace(state):
                 "ptrace_scope = 1"
             )
             note = Note(note_text, status)
-            rec_lines = [
-                note_text,
-                _("To forbid ptrace, run:"),
-                "$ ujust set-ptrace off",
-            ]
+            rec_lines = [note_text, *command_rec]
             rec = "\n".join(rec_lines)
         case unreachable:
             assert_never(unreachable)
-    state["ptrace_allowed"] = status != PASS
     yield Report(_("Ensuring ptrace is forbidden"), status, notes=note, recs=rec)
 
 

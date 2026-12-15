@@ -336,14 +336,18 @@ def get_selinux_booleans(*booleans: str) -> frozenset[str]:
     return frozenset(key for key, value in split_lines if value == "on")
 
 
-def set_selinux_booleans(sebools: dict[str, bool], *, permanent: bool = True) -> int:
+def set_selinux_booleans(sebools: dict[str, bool], *, permanent: bool = True) -> None:
     """Set SELinux booleans"""
-    args = ["run0", "-i", "setsebool"]
+    args = (
+        ["/usr/bin/setsebool"]
+        if os.getuid() == 0
+        else ["/usr/bin/run0", "-i", "/usr/bin/setsebool"]
+    )
     if permanent:
         args.append("-P")
     for key, value in sebools.items():
         args.append(f"{key}={'on' if value else 'off'}")
-    return subprocess.run(args, check=False).returncode
+    subprocess.run(args, check=True)
 
 
 @dataclass(frozen=True)

@@ -8,6 +8,7 @@ readme = "docs/README.md"
 license-files = ["LICENSES/*.txt"]
 dependencies = [
     "inquirer",
+    "pyyaml",
     "rpm",
 ]
 

@@ -108,6 +108,15 @@
                     }
                 }
             ],
+            "quay.io/fedora-remix-atomic-desktops-preview": [
+                {
+                    "type": "sigstoreSigned",
+                    "keyPath": "/usr/share/pki/containers/quay.io-fedora-remix-atomic-desktops-preview.pub",
+                    "signedIdentity": {
+                        "type": "matchRepository"
+                    }
+                }
+            ],
             "quay.io/fedora-ostree-desktops": [
                 {
                     "type": "sigstoreSigned",

@@ -17,6 +17,7 @@ install:
     - libcap-ng-python3
 
     # missing upstream
+    - distribution-gpg-keys
     - openssl
     - patch
     - 7zip-standalone-all

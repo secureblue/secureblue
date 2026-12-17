@@ -200,12 +200,12 @@ EOF
 mkdir -p /etc/firefox/policies
 cat >>/etc/firefox/policies/policies.json <<'EOF'
 {
-  "policies": {
-    "Preferences": {
-      "browser.ml.chat.menu": { "Value": false, "Status": "locked" },
-      "browser.ml.enable": { "Value": false, "Status": "locked" }
+    "policies": {
+        "Preferences": {
+            "browser.ml.chat.menu": { "Value": false, "Status": "locked" },
+            "browser.ml.enable": { "Value": false, "Status": "locked" }
+        }
     }
-  }
 }
 EOF
 

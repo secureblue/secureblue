@@ -1,0 +1,10 @@
+{
+    "Exclude": [
+        "^LICENSE",
+        "\\.(auth|der)$",
+        "\\.der\\.test$",
+        "^\\.gitmodules$",
+        "^docs/example\\.butane$",
+        "^uki/README\\.md$"
+    ]
+}

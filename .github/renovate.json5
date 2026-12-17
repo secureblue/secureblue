@@ -62,5 +62,14 @@
             groupName: "chunkah",
             minimumReleaseAgeBehaviour: "timestamp-optional",
         },
+        {
+            matchManagers: ["pip_requirements"],
+            groupName: "Python lint dependencies",
+        },
+        {
+            matchManagers: ["pip_requirements"],
+            matchUpdateTypes: ["major"],
+            dependencyDashboardApproval: true,
+        },
     ],
 }

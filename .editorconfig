@@ -26,3 +26,24 @@ indent_size = 8
 
 [*.cil]
 indent_size = 2
+
+[{LICENSE,LICENSES/**}]
+indent_style = unset
+indent_size = unset
+
+[{*.der,*.auth,*.der.test}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset
+indent_size = unset
+
+[.gitmodules]
+indent_style = tab
+
+[*.butane]
+indent_size = 2
+
+[uki/README.md]
+indent_size = unset

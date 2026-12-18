@@ -77,6 +77,7 @@ jobs:
             # pulling base images
             quay.io:443
             cdn01.quay.io:443
+            builds.coreos.fedoraproject.org:443
 
             # Trivalent SLSA
             release-assets.githubusercontent.com:443
@@ -315,6 +316,29 @@ jobs:
                       "signedIdentity": {
                           "type": "matchRepository"
                       }
+                  }
+              ] } + .' /etc/containers/policy.json \
+              >/tmp/policy.json
+          sudo cp /tmp/policy.json /etc/containers/policy.json
+
+      - name: Check Fedora CoreOS image signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /etc/containers/registries.d
+          sudo cp .github/workflows/config/fedora-coreos/fedora-coreos.yaml /etc/containers/registries.d/
+          sudo chmod 0644 /etc/containers/registries.d/fedora-coreos.yaml
+
+          jq --arg image_registry "quay.io/fedora/fedora-coreos" \
+              --arg fedora_key "${PWD}/.github/workflows/config/fedora-coreos/RPM-GPG-KEY-fedora-45-primary" \
+              '.transports.docker |=
+              { $image_registry: [
+                  {
+                      "type": "signedBy",
+                      "keyType": "GPGKeys",
+                      "keyPaths": [
+                        $fedora_key
+                      ]
                   }
               ] } + .' /etc/containers/policy.json \
               >/tmp/policy.json

@@ -1,0 +1,3 @@
+docker:
+  quay.io/fedora/fedora-coreos:
+    lookaside: https://builds.coreos.fedoraproject.org/prod/signatures/oci

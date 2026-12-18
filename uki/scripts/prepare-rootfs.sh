@@ -78,15 +78,11 @@ EOF
 # See: https://github.com/secureblue/secureblue/issues/2844
 #
 # root=encrypted+unprotected: encrypted or not
-# root-verity=absent, root-verity-sig=absent: we don't have dm-verity or signed verity
-# swap=absent: we don't create this
-# home=absent: we don't create this
-# srv=absent: we don't create this
-# var=absent: we don't create this
-# tmp=absent: we don't create this
+# esp=ignore: we have this but it gets mounted by boot.mount
+# =absent: ignore and log an error if present, for any other type
 cat >"/usr/lib/bootc/kargs.d/10-image-policy.toml" <<'EOF'
 kargs = [
-  "systemd.image_policy=root=encrypted+unprotected:root-verity=absent:root-verity-sig=absent:swap=absent:home=absent:srv=absent:var=absent:tmp=absent",
+  "systemd.image_policy=root=encrypted+unprotected:esp=ignore:=absent",
 ]
 EOF
 

@@ -7,8 +7,8 @@ set -euo pipefail
 
 PATH=/usr/bin
 VERITY_HASH=" $(< /proc/cmdline)"
-VERITY_HASH=${VERITY_HASH#* composefs=}
-VERITY_HASH=${VERITY_HASH%% *}
+VERITY_HASH="${VERITY_HASH#* composefs=}"
+VERITY_HASH="${VERITY_HASH%% *}"
 
 if ! [[ -e /var/lib/secureblue/bootc-selinux-workaround-"${VERITY_HASH}".stamp ]]; then
     rm -f /var/lib/secureblue/bootc-selinux-workaround-*.stamp

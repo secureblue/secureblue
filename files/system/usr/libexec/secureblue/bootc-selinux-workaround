@@ -6,7 +6,8 @@
 set -euo pipefail
 
 PATH=/usr/bin
-VERITY_HASH=$(bootc status --booted --format json | jq -r '.status.booted.composefs.verity')
+read -r VERITY_HASH _ < /proc/cmdline
+VERITY_HASH=${VERITY_HASH#composefs=}
 
 if ! [[ -e /var/lib/secureblue/bootc-selinux-workaround-"${VERITY_HASH}".stamp ]]; then
     rm -f /var/lib/secureblue/bootc-selinux-workaround-*.stamp

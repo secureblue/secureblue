@@ -330,17 +330,14 @@ jobs:
           sudo chmod 0644 /etc/containers/registries.d/fedora-coreos.yaml
 
           jq --arg image_registry "quay.io/fedora/fedora-coreos" \
-              --arg fedora_key "${PWD}/.github/workflows/config/fedora-coreos/RPM-GPG-KEY-fedora-45-primary" \
-              '.transports.docker |=
-              { $image_registry: [
+              --arg fedora_key "${GITHUB_WORKSPACE}/.github/workflows/config/fedora-coreos/RPM-GPG-KEY-fedora-45-primary" \
+              '.transports.docker[$image_registry] = [
                   {
                       "type": "signedBy",
                       "keyType": "GPGKeys",
-                      "keyPaths": [
-                        $fedora_key
-                      ]
+                      "keyPath": $fedora_key
                   }
-              ] } + .' /etc/containers/policy.json \
+              ]' /etc/containers/policy.json \
               >/tmp/policy.json
           sudo cp /tmp/policy.json /etc/containers/policy.json
 

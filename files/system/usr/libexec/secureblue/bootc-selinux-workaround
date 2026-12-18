@@ -6,7 +6,7 @@
 set -euo pipefail
 
 PATH=/usr/bin
-VERITY_HASH=" $(< /proc/cmdline)"
+VERITY_HASH=" $(</proc/cmdline)"
 VERITY_HASH="${VERITY_HASH#* composefs=}"
 VERITY_HASH="${VERITY_HASH%% *}"
 

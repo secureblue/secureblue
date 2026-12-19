@@ -53,6 +53,7 @@ elif [[ "${image_tag}" == "uki" || "${image_tag}" == "latest-uki" ]]; then
     tip="${bold}UKI images are currently experimental.${reset}"
 fi
 
+# editorconfig-checker-disable
 cat <<EOF
 
   ${header} Welcome to secureblue! ${reset}
@@ -64,6 +65,7 @@ cat <<EOF
    ${slight_red} ujust --choose ${reset}              │ List all available commands
    ${slight_red} ujust toggle-user-motd ${reset}      │ Toggle this banner on/off
 EOF
+# editorconfig-checker-enable
 if command -v brew >/dev/null 2>&1; then
     echo "   ${slight_red} brew help ${reset}                   │ Manage command line packages"
 fi
@@ -71,6 +73,7 @@ if [[ -n "${tip}" ]]; then
     echo
     echo -e "  ${tip}"
 fi
+# editorconfig-checker-disable
 cat <<EOF
 
   • ${bold}Release notifications:${reset} ${link}https://secureblue.dev/faq#release${reset}
@@ -80,3 +83,4 @@ cat <<EOF
   • ${bold}Discord:${reset} ${link}https://discord.gg/qMTv5cKfbF${reset}
 
 EOF
+# editorconfig-checker-enable

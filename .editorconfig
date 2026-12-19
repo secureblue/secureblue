@@ -45,5 +45,5 @@ indent_style = tab
 [*.butane]
 indent_size = 2
 
-[{uki/README.md,uki/install.sh,files/system/usr/libexec/secureblue-motd,files/system/usr/libexec/secureblue/dns_selector.py}]
+[{uki/README.md,files/system/usr/libexec/secureblue/dns_selector.py}]
 indent_size = unset

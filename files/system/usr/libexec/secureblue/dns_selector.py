@@ -10,6 +10,7 @@ import argparse
 import configparser
 import ipaddress
 import json
+import re
 import sys
 import textwrap
 from dataclasses import dataclass
@@ -30,6 +31,10 @@ TRIVALENT_POLICY_PATH: Final[Path] = Path(
     "/etc/trivalent/policies/managed/10-securedns-browser.json"
 )
 SERVERS_JSON_PATH: Final[Path] = Path("/usr/share/secureblue/secure-dns-providers.json")
+# One DNS label: LDH rule (RFC 1035 §2.3.1, RFC 1123 §2.1), 1-63 chars.
+HOSTNAME_LABEL_RE: Final[re.Pattern[str]] = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+HOSTNAME_MIN_LABELS: Final[int] = 2  # RFC 6066 §3: fully qualified.
+HOSTNAME_MAX_LENGTH: Final[int] = 253  # RFC 1035 §2.3.4, without the trailing dot.
 
 dns_function = sandbox.SandboxedFunction(
     "dns.py",
@@ -107,7 +112,7 @@ def _ask_custom_ips() -> str:
         "(e.g. cloudflare-dns.com)"
     )
     if has_dot:
-        hostname = interruptible_ask("Enter the resolver's TLS hostname/SNI: ")
+        hostname = ask_valid_tls_hostname("Enter the resolver's TLS hostname/SNI: ")
 
     tokens = []
     for ip in (ipv4_primary, ipv4_secondary, ipv6_primary, ipv6_secondary):
@@ -452,6 +457,80 @@ def ask_valid_https(prompt: str) -> str | None:
             print()
             return raw_url
         print("Invalid HTTPS endpoint, try again.")
+
+
+def _is_ip_address(value: str) -> bool:
+    """Returns whether value is an IPv4 or IPv6 address (square brackets allowed)."""
+    try:
+        ipaddress.ip_address(value.strip("[]"))
+    except ValueError:
+        return False
+    return True
+
+
+def _tls_hostname_error(hostname: str) -> str | None:
+    """
+    Returns why a normalized hostname (lowercased, no trailing dot) can't be used
+    as a TLS hostname/SNI, or None if it is valid.
+
+    Follows RFC 6066 §3: a fully qualified ASCII hostname, not an IP address.
+    Internationalized names must be entered in their A-label form (xn--...).
+    """
+    labels = hostname.split(".")
+    # Every condition is evaluated; the message shown is that of the first one
+    # that fails, in this order.
+    checks: tuple[tuple[bool, str], ...] = (
+        (
+            not hostname.isascii(),
+            "Invalid hostname: non-ASCII characters. Use the ASCII (punycode) form "
+            "(e.g. xn--bcher-kva.example for bücher.example), try again.",
+        ),
+        (
+            "://" in hostname,
+            "Invalid hostname: this is a URL. Enter only the hostname "
+            "(e.g. dns.quad9.net), try again.",
+        ),
+        (
+            _is_ip_address(hostname),
+            "Invalid hostname: this is an IP address. Enter the resolver's hostname "
+            "(e.g. dns.quad9.net), try again.",
+        ),
+        (
+            # Catches non-standard IPv4 forms (01.1.1.1, 1.1.1) per RFC 3696 §2.
+            labels[-1].isdigit(),
+            "Invalid hostname: the last part can't be numeric, try again.",
+        ),
+        (
+            len(labels) < HOSTNAME_MIN_LABELS,
+            "Invalid hostname: it must be fully qualified (e.g. dns.quad9.net), try again.",
+        ),
+        (
+            not all(HOSTNAME_LABEL_RE.fullmatch(label) for label in labels),
+            "Invalid hostname: use only dot-separated parts of 1-63 letters, digits "
+            "or hyphens, not starting or ending with a hyphen (no port or path), "
+            "try again.",
+        ),
+        (
+            len(hostname) > HOSTNAME_MAX_LENGTH,
+            f"Invalid hostname: longer than {HOSTNAME_MAX_LENGTH} characters, try again.",
+        ),
+    )
+    return next((message for failed, message in checks if failed), None)
+
+
+def ask_valid_tls_hostname(prompt: str) -> str:
+    """Returns a valid TLS hostname (SNI), lowercased and without a trailing dot."""
+    while True:
+        hostname = interruptible_ask(prompt)
+        if not hostname:
+            print("The hostname can't be empty, try again (or press Ctrl+C to exit).")
+            continue
+
+        hostname = hostname.removesuffix(".").lower()
+        error = _tls_hostname_error(hostname)
+        if error is None:
+            return hostname
+        print(error)
 
 
 def print_all_status() -> None:

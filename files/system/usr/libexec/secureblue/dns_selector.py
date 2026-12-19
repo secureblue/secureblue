@@ -62,9 +62,9 @@ def ask_should_validate_dnssec() -> bool:
             f"""
             Would you like to enable local DNSSEC validation?
             {BOLD}1. Enable:{RESET}  Validate your chosen server's responses for all signed domains.
-               Uses the Internet's "root trust anchors" for zero-trust lookups.
+                Uses the Internet's "root trust anchors" for zero-trust lookups.
             {BOLD}2. Disable:{RESET} Trust your chosen nameserver to validate DNSSEC for you.
-               Our suggested servers validate DNSSEC, but custom providers may not.
+                Our suggested servers validate DNSSEC, but custom providers may not.
             """
         ).strip()
     )
@@ -220,9 +220,9 @@ def ask_resolver() -> DNSResolver:
             f"""
             Which DNS resolver would you like to use?
             {BOLD}1. Unbound:{RESET}  Cache and prefetch DNS records for performance.
-               Typically more reliable and supports local DNSSEC validation.
+                Typically more reliable and supports local DNSSEC validation.
             {BOLD}2. resolved:{RESET} Use the Fedora default, systemd-resolved.
-               Better compatibility with some VPNs.
+                Better compatibility with some VPNs.
             """
         ).strip()
     )
@@ -242,9 +242,9 @@ def run_interactive() -> int:
             What DNS settings would you like to modify?
             Press Ctrl+C to exit the script at any stage.
             {BOLD}1. Reset to defaults.{RESET}
-               Uses the Unbound resolver with DNSSEC disabled.
+                Uses the Unbound resolver with DNSSEC disabled.
             {BOLD}2. Configure DNS over HTTPS in Trivalent.{RESET}
-               Masks your DNS queries as regular HTTPS requests when web browsing.
+                Masks your DNS queries as regular HTTPS requests when web browsing.
             """
         ).strip()
     )
@@ -255,12 +255,12 @@ def run_interactive() -> int:
             textwrap.dedent(
                 f"""
                 {BOLD}3. Configure DNSSEC.{RESET}
-                   Toggle local validation, to allow/block spoofed responses.
+                    Toggle local validation, to allow/block spoofed responses.
                 {BOLD}4. Configure global DNS.{RESET}
-                   Enforce secure DNS for all connections, including VPNs.
+                    Enforce secure DNS for all connections, including VPNs.
                 {BOLD}5. Change the resolver.{RESET}
-                   Switch from Unbound (usually more reliable, supports DNSSEC) to
-                   systemd-resolved for better compatibility with some VPNs.
+                    Switch from Unbound (usually more reliable, supports DNSSEC) to
+                    systemd-resolved for better compatibility with some VPNs.
                 """
             ).strip()
         )

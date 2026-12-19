@@ -71,8 +71,8 @@ cat >/etc/containers/policy.json <<EOF
 EOF
 cat >/etc/containers/registries.d/secureblue.yaml <<EOF
 docker:
-  ghcr.io/${github_repo_owner,,}:
-    use-sigstore-attachments: true
+    ghcr.io/${github_repo_owner,,}:
+        use-sigstore-attachments: true
 EOF
 
 verifier_tmpdir=$(mktemp -d)
@@ -345,14 +345,14 @@ cat <<'EOF'
 Choose a secure boot option:
 
 1. shim - Safe for all devices.
-   However, your firmware must trust the Microsoft Third Party CA, which signs
-   many bootloaders and ROMs. This greatly increases attack surface but is
-   compatible with all hardware.
+    However, your firmware must trust the Microsoft Third Party CA, which signs
+    many bootloaders and ROMs. This greatly increases attack surface but is
+    compatible with all hardware.
 
 2. secureblue Platform Key - WARNING: Not suitable for all devices.
-   Your firmware will only trust secureblue. This offers improved security, but
-   this can BRICK YOUR DEVICE by breaking the display if your external GPU
-   requires an option ROM to work.
+    Your firmware will only trust secureblue. This offers improved security, but
+    this can BRICK YOUR DEVICE by breaking the display if your external GPU
+    requires an option ROM to work.
 
 EOF
 read -r -p "Choose an option (1 or 2): " secure_boot

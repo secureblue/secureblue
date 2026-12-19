@@ -10,9 +10,9 @@
 policy_module(nvidia-container, 0.1)
 
 gen_require(`
-        type container_runtime_tmpfs_t;
-        type container_file_t;
-        type xserver_exec_t;
+	type container_runtime_tmpfs_t;
+	type container_file_t;
+	type xserver_exec_t;
 	type xserver_misc_device_t;
 
 	attribute sandbox_net_domain;

@@ -25,28 +25,28 @@
   (boolean audit_sockets false)
 
   (macro audit_socket ((class SOCK_CLASS))
-        (booleanif audit_sockets
+         (booleanif audit_sockets
                     (true
                       (auditallow all_types all_types (SOCK_CLASS (all))))))
 
   (macro audit_socket_ioctl ((class SOCK_CLASS))
-        (booleanif audit_sockets
+         (booleanif audit_sockets
                     (true
                       (auditallow all_types all_types (SOCK_CLASS (ioctl))))))
 
   (macro audit_bluetooth_socket_ioctl ((class SOCK_CLASS))
-        (booleanif audit_sockets
+         (booleanif audit_sockets
                     (true
                       (auditallow non_bluetooth_types all_types (SOCK_CLASS (ioctl))))))
 
   (macro deny_userspace ((class SOCK_CLASS))
-        (deny non_kernel_types all_types (SOCK_CLASS (all)))
-        (neverallow non_kernel_types all_types (SOCK_CLASS (all))))
+         (deny non_kernel_types all_types (SOCK_CLASS (all)))
+         (neverallow non_kernel_types all_types (SOCK_CLASS (all))))
 
   (macro deny_userspace_ioctl ((class SOCK_CLASS))
-        (deny non_kernel_types all_types (SOCK_CLASS (ioctl)))
-        (neverallow non_kernel_types all_types (SOCK_CLASS (ioctl))))
+         (deny non_kernel_types all_types (SOCK_CLASS (ioctl)))
+         (neverallow non_kernel_types all_types (SOCK_CLASS (ioctl))))
 
   (macro deny_non_bluetooth ((class SOCK_CLASS))
-        (deny non_bluetooth_types all_types (SOCK_CLASS (all)))
-        (neverallow non_bluetooth_types all_types (SOCK_CLASS (all)))))
+         (deny non_bluetooth_types all_types (SOCK_CLASS (all)))
+         (neverallow non_bluetooth_types all_types (SOCK_CLASS (all)))))

@@ -25,7 +25,7 @@ indent_style = tab
 indent_size = 8
 
 [*.cil]
-indent_size = 2
+indent_size = unset
 
 [{LICENSE,LICENSES/**}]
 indent_style = unset
@@ -45,5 +45,5 @@ indent_style = tab
 [*.butane]
 indent_size = 2
 
-[uki/README.md]
+[{uki/README.md,uki/install.sh,files/system/usr/libexec/secureblue-motd,files/system/usr/libexec/secureblue/dns_selector.py}]
 indent_size = unset

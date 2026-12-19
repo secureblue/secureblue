@@ -55,28 +55,28 @@ fi
 
 cat <<EOF
 
-    ${header} Welcome to secureblue! ${reset}
+  ${header} Welcome to secureblue! ${reset}
 
-    Your image is: ${slight_red} ${image_ref_name} ${reset}
+  Your image is: ${slight_red} ${image_ref_name} ${reset}
 
-    >. Command                    │ Description
-    ──────────────────────────────┼────────────────────────────────────────────
-    ${slight_red} ujust --choose ${reset}              │ List all available commands
-    ${slight_red} ujust toggle-user-motd ${reset}      │ Toggle this banner on/off
+   >. Command                    │ Description
+  ───────────────────────────────┼────────────────────────────────────────────
+   ${slight_red} ujust --choose ${reset}              │ List all available commands
+   ${slight_red} ujust toggle-user-motd ${reset}      │ Toggle this banner on/off
 EOF
 if command -v brew >/dev/null 2>&1; then
-    echo "    ${slight_red} brew help ${reset}                   │ Manage command line packages"
+    echo "   ${slight_red} brew help ${reset}                   │ Manage command line packages"
 fi
 if [[ -n "${tip}" ]]; then
     echo
-    echo -e "    ${tip}"
+    echo -e "  ${tip}"
 fi
 cat <<EOF
 
-    • ${bold}Release notifications:${reset} ${link}https://secureblue.dev/faq#release${reset}
-    • ${bold}Report an issue:${reset} ${link}https://github.com/secureblue/secureblue/issues${reset}
-    • ${bold}FAQ:${reset} ${link}https://secureblue.dev/faq${reset}
-    • ${bold}Donate:${reset} ${link}https://secureblue.dev/donate${reset}
-    • ${bold}Discord:${reset} ${link}https://discord.gg/qMTv5cKfbF${reset}
+  • ${bold}Release notifications:${reset} ${link}https://secureblue.dev/faq#release${reset}
+  • ${bold}Report an issue:${reset} ${link}https://github.com/secureblue/secureblue/issues${reset}
+  • ${bold}FAQ:${reset} ${link}https://secureblue.dev/faq${reset}
+  • ${bold}Donate:${reset} ${link}https://secureblue.dev/donate${reset}
+  • ${bold}Discord:${reset} ${link}https://discord.gg/qMTv5cKfbF${reset}
 
 EOF

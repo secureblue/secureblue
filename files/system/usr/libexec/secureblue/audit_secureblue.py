@@ -23,6 +23,7 @@ import traceback
 from pathlib import Path
 from typing import Final, assert_never
 
+import yaml
 from audit_flatpak import check_flatpak_permissions, parse_flatpak_permissions
 from audit_utils import (
     analyze_active_container_policy,
@@ -44,7 +45,7 @@ from auditor import (
     gettext_marker,
     global_audit,
 )
-from shared import kargs_hardening
+from shared import anticheat, kargs_hardening
 from shared.ptrace import YAMA_DOC_URL, PtraceStatus, get_ptrace_status
 from shared.utils import (
     BootcBackend,
@@ -134,7 +135,7 @@ def audit_sysctl():
                 permission_error = True
                 continue
             if sysctl == "kernel.printk" and actual == "15 3 3 3":
-                status = WARN
+                status = status.downgrade_to(WARN)
                 note_lines = [
                     _("{0} should be {1}, but is actually {2}.").format(sysctl, expected, actual),
                     _("This is likely due to a kernel fault, as documented in `{0}`.").format(
@@ -143,14 +144,15 @@ def audit_sysctl():
                 ]
                 notes.append(Note("\n".join(note_lines), WARN))
                 break
-            if not validate_sysctl(sysctl, actual, expected):
-                status = FAIL
+            sysctl_status = validate_sysctl(sysctl, actual, expected)
+            if sysctl_status != PASS:
+                status = status.downgrade_to(sysctl_status)
                 notes.append(
                     Note(
                         _("{0} should be {1}, but is actually {2}.").format(
                             sysctl, expected, actual
                         ),
-                        FAIL,
+                        sysctl_status,
                     )
                 )
                 break
@@ -352,10 +354,45 @@ def audit_trivalent_flatpak_exec(state):
 
 
 @audit
-@depends_on("audit_container_userns")
+def audit_anticheat(state):
+    """Check for security reductions to support anticheat"""
+    anticheat_conf_set = anticheat.SYSCTL_CONF_PATH.exists()
+    state["anticheat_conf_set"] = anticheat_conf_set
+    status = PASS
+    note = None
+    rec = None
+    if anticheat_conf_set:
+        status = WARN
+        note = Note(
+            _("The kernel tunable {0} has been reduced to support anticheat.").format(
+                "vm.mmap_rnd_bits"
+            ),
+            status,
+        )
+        rec_lines = [
+            note.text,
+            _("To disable anticheat support, run:"),
+            "$ ujust set-anticheat-support off",
+        ]
+        rec = "\n".join(rec_lines)
+    yield Report(
+        _("Checking for anticheat-related security degradations"), status, notes=note, recs=rec
+    )
+
+
+@audit
+@depends_on("audit_container_userns", "audit_anticheat")
 def audit_ptrace(state):
     """Ensure ptrace is forbidden."""
     ptrace_status = get_ptrace_status()
+    state["ptrace_allowed"] = ptrace_status != PtraceStatus.DISABLED
+    if state["anticheat_conf_set"]:
+        command_rec = (
+            _("To disable anticheat support and forbid ptrace, run:"),
+            "$ ujust set-anticheat-support off",
+        )
+    else:
+        command_rec = (_("To forbid ptrace, run:"), "$ ujust set-ptrace off")
     match ptrace_status:
         case PtraceStatus.DISABLED:
             status = PASS
@@ -384,8 +421,7 @@ def audit_ptrace(state):
                 note_text,
                 _("For more info on what this means, see:"),
                 YAMA_DOC_URL,
-                _("To forbid ptrace, run:"),
-                "$ ujust set-ptrace off",
+                *command_rec,
             ]
             rec = "\n".join(rec_lines)
         case PtraceStatus.ADMIN_ONLY:
@@ -398,8 +434,7 @@ def audit_ptrace(state):
                 note_text,
                 _("For more info on what this means, see:"),
                 YAMA_DOC_URL,
-                _("To forbid ptrace, run:"),
-                "$ ujust set-ptrace off",
+                *command_rec,
             ]
             rec = "\n".join(rec_lines)
         case PtraceStatus.CONTAINER_ONLY:
@@ -408,15 +443,10 @@ def audit_ptrace(state):
                 "ptrace_scope = 1"
             )
             note = Note(note_text, status)
-            rec_lines = [
-                note_text,
-                _("To forbid ptrace, run:"),
-                "$ ujust set-ptrace off",
-            ]
+            rec_lines = [note_text, *command_rec]
             rec = "\n".join(rec_lines)
         case unreachable:
             assert_never(unreachable)
-    state["ptrace_allowed"] = status != PASS
     yield Report(_("Ensuring ptrace is forbidden"), status, notes=note, recs=rec)
 
 
@@ -772,7 +802,24 @@ def audit_groups():
 
     username = getpass.getuser()
     known_groups = (username, "brewadmin", "usbguard", "wheel")
-    dangerous_groups = ("docker", "libvirt", "lxd")
+    root_equivalent_groups = ("docker", "libvirt", "lxd")
+    dangerous_groups = {
+        "systemd-journal": [
+            _("This group allows the user to read system and kernel logs."),
+            _("This might make it easier to exploit kernel vulnerabilities."),
+        ],
+        "linuxbrew": [
+            _("This group allows the user to modify the Homebrew installation."),
+        ],
+        "input": [
+            _("This group allows the user to read and inject input events."),
+            _(
+                "This includes reading passwords typed anywhere, "
+                "including admin passwords into polkit prompts."
+            ),
+        ],
+    }
+
     status = PASS
     notes = []
     recs = []
@@ -780,7 +827,7 @@ def audit_groups():
         remove_group_cmd = f"$ run0 -i usermod -rG {group} {username}"
         if group in known_groups:
             continue
-        elif group in dangerous_groups:
+        elif group in root_equivalent_groups:
             status = status.downgrade_to(FAIL)
             note = Note(_("The current user is in the group '{0}'.").format(group), FAIL)
             notes.append(note)
@@ -791,28 +838,15 @@ def audit_groups():
                 remove_group_cmd,
             ]
             recs.append("\n".join(rec_lines))
-        elif group == "systemd-journal":
+        elif group in dangerous_groups:
             status = status.downgrade_to(WARN)
             note = Note(_("The current user is in the group '{0}'.").format(group), WARN)
             notes.append(note)
-            rec_lines = [
-                note.text,
-                _("This group allows the user to read system and kernel logs."),
-                _("This might make it easier to exploit kernel vulnerabilities."),
-                _("To remove the user from this group, run:"),
-                remove_group_cmd,
-            ]
-            recs.append("\n".join(rec_lines))
-        elif group == "linuxbrew":
-            status = status.downgrade_to(WARN)
-            note = Note(_("The current user is in the group '{0}'.").format(group), WARN)
-            notes.append(note)
-            rec_lines = [
-                note.text,
-                _("This group allows the user to modify the Homebrew installation."),
-                _("To remove the user from this group, run:"),
-                remove_group_cmd,
-            ]
+            rec_lines = (
+                [note.text]
+                + dangerous_groups[group]
+                + [_("To remove the user from this group, run:"), remove_group_cmd]
+            )
             recs.append("\n".join(rec_lines))
         else:
             status = status.downgrade_to(WARN)
@@ -1293,6 +1327,47 @@ def audit_flatpak_remotes():
         else:
             status = PASS
         yield Report(_("Auditing flatpak remote {0}").format(name), status, notes=note)
+
+
+@audit
+@categorize("flatpak", SKIP_IF_ROOT)
+def audit_flatpak_browsers():
+    """Ensure no web browsers are installed through Flatpak."""
+    if not command_succeeds("command", "-v", "flatpak"):
+        return
+
+    status = PASS
+    notes = []
+    recs = []
+
+    try:
+        with open("/usr/share/secureblue/etc/bazaar/blocklist.yaml") as blocklist:
+            blocked_browsers: list[str] = yaml.safe_load(blocklist)["blocklists"][0]["block"]
+
+        flatpaks = set(
+            command_stdout("flatpak", "list", "--app", "--columns=application").splitlines()
+        )
+        for app in sorted(flatpaks):
+            if not app:
+                continue
+            if app in blocked_browsers:
+                status = status.downgrade_to(FAIL)
+                note = Note(
+                    _("{0} is a web browser whose sandbox is degraded by Flatpak.").format(app),
+                    FAIL,
+                )
+                notes.append(note)
+                recs.append(
+                    "\n".join([note.text, _("To uninstall it, run:"), f"$ flatpak uninstall {app}"])
+                )
+    except FileNotFoundError:
+        status = UNKNOWN
+        note = Note(_("Flatpak is installed, but the browser list could not be found."), UNKNOWN)
+        notes.append(note)
+
+    yield Report(
+        _("Ensuring no web browsers are installed through Flatpak"), status, notes=notes, recs=recs
+    )
 
 
 @audit

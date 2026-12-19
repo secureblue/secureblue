@@ -4,12 +4,15 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Configure ptrace support (for anticheat, debugging tools, etc.)"""
+"""Configure ptrace support (e.g. for debugging tools)"""
+
+__lazy_modules__ = ["inquirer"]
 
 import subprocess
 import sys
 from typing import Final, assert_never
 
+import inquirer
 from shared.ptrace import (
     SEBOOL_CONTAINER_ALLOW_PTRACE,
     SEBOOL_DENY_PTRACE,
@@ -20,7 +23,7 @@ from shared.ptrace import (
 from shared.utils import get_selinux_booleans, set_selinux_booleans
 
 HELP_MESSAGE: Final[str] = """\
-Configure ptrace support (for anticheat, debugging tools, etc.)
+Configure ptrace support (e.g. for debugging tools)
 
 usage:
 ujust set-ptrace
@@ -58,10 +61,7 @@ def show_status() -> None:
 
 
 def get_selection() -> str | None:
-    """Get user's selection of libvirt daemons, given current status."""
-    # This import is slow, so put it inside the function so it's only loaded if needed.
-    import inquirer  # noqa: PLC0415
-
+    """Get user's selection of ptrace mode."""
     print("(up/down to navigate, enter to confirm, Ctrl+C to cancel)")
     try:
         choice = inquirer.list_input(
@@ -83,7 +83,7 @@ def get_selection() -> str | None:
 
 def check_ptrace_scope() -> None:
     """Check for unexpected ptrace_scope values."""
-    with open("/proc/sys/kernel/yama/ptrace_scope", encoding="utf-8") as f:
+    with open("/proc/sys/kernel/yama/ptrace_scope", "rb") as f:
         ptrace_scope = int(f.read())
     match ptrace_scope:
         case 0:
@@ -105,39 +105,39 @@ def check_ptrace_scope() -> None:
             raise ValueError(f"invalid value '{ptrace_scope}' for ptrace_scope")
 
 
-def enable_ptrace() -> int:
+def enable_ptrace() -> None:
     """Enable (restricted) ptrace access."""
     check_ptrace_scope()
 
     if SEBOOL_DENY_PTRACE not in get_selinux_booleans(SEBOOL_DENY_PTRACE):
         print("ptrace is already allowed by SELinux.")
-        return 0
+        return
 
-    return set_selinux_booleans({SEBOOL_DENY_PTRACE: False}, permanent=True)
+    set_selinux_booleans({SEBOOL_DENY_PTRACE: False})
 
 
-def set_container_ptrace() -> int:
+def set_container_ptrace() -> None:
     """Enable (restricted) ptrace access in containers only."""
     check_ptrace_scope()
 
     sebools = get_selinux_booleans(SEBOOL_DENY_PTRACE, SEBOOL_CONTAINER_ALLOW_PTRACE)
     if SEBOOL_DENY_PTRACE in sebools and SEBOOL_CONTAINER_ALLOW_PTRACE in sebools:
         print("Container-only ptrace is already set.")
-        return 0
+        return
 
-    return set_selinux_booleans({SEBOOL_DENY_PTRACE: True, SEBOOL_CONTAINER_ALLOW_PTRACE: True})
+    set_selinux_booleans({SEBOOL_DENY_PTRACE: True, SEBOOL_CONTAINER_ALLOW_PTRACE: True})
 
 
-def disable_ptrace() -> int:
+def disable_ptrace() -> None:
     """Disable ptrace access."""
     check_ptrace_scope()
 
     sebools = get_selinux_booleans(SEBOOL_DENY_PTRACE, SEBOOL_CONTAINER_ALLOW_PTRACE)
     if SEBOOL_DENY_PTRACE in sebools and SEBOOL_CONTAINER_ALLOW_PTRACE not in sebools:
         print("ptrace is already disabled.")
-        return 0
+        return
 
-    return set_selinux_booleans({SEBOOL_DENY_PTRACE: True, SEBOOL_CONTAINER_ALLOW_PTRACE: False})
+    set_selinux_booleans({SEBOOL_DENY_PTRACE: True, SEBOOL_CONTAINER_ALLOW_PTRACE: False})
 
 
 def main() -> int:
@@ -147,25 +147,23 @@ def main() -> int:
         match mode:
             case "help" | "-h" | "--help":
                 print(HELP_MESSAGE)
-                exit_code = 0
             case "status":
                 show_status()
-                exit_code = 0
             case "on":
-                exit_code = enable_ptrace()
+                enable_ptrace()
             case "container":
-                exit_code = set_container_ptrace()
+                set_container_ptrace()
             case "off":
-                exit_code = disable_ptrace()
+                disable_ptrace()
             case None:
-                exit_code = 130  # SIGINT
+                return 130  # SIGINT
             case _:
                 print("Invalid argument. See usage with --help.", file=sys.stderr)
-                exit_code = 2
+                return 2
     except subprocess.CalledProcessError:
-        exit_code = 1
+        return 1
 
-    return exit_code
+    return 0
 
 
 if __name__ == "__main__":

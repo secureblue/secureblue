@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 type: script
-source: ghcr.io/blue-build/modules@sha256:bb9eddf80d21f7dbe9514ed9e1e0ba052a33d4e2c72b940916cd0d5fee7b0f94
+source: ghcr.io/blue-build/modules@sha256:5ae75be8ac0215cb89b80bd4e4e606744b799706722c21ba357f8257ddd71a12
 scripts:
   - set-ld-preload.sh
   - hardenlogindefs.sh
@@ -13,3 +13,4 @@ scripts:
   - setchronysysconfig.sh
   - container-pubkey-symlinks.sh
   - mask-nsresourced.sh
+  - set-crypto-policy.sh

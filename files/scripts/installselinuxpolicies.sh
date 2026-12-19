@@ -6,18 +6,25 @@
 
 set -euo pipefail
 
-selinux_policy_version="$(rpm -q --qf '%{version}-%{release}' selinux-policy)"
-cat >/etc/yum.repos.d/updates-archive-f44.repo <<'EOF'
-[updates-archive-f44]
-baseurl=https://fedoraproject-updates-archive.fedoraproject.org/fedora/44/$basearch/
-enabled=0
-gpgcheck=1
-gpgkey=file:///usr/share/pki/rpm-gpg/RPM-GPG-KEY-fedora-44-primary
-includepkgs=selinux-policy-devel
-EOF
-dnf install -y --setopt=install_weak_deps=False --enable-repo=updates-archive,updates-archive-f44 \
-    "selinux-policy-devel-${selinux_policy_version}"
-rm /etc/yum.repos.d/updates-archive-f44.repo
+policy_version="$(rpm -q --qf '%{version}-%{release}' selinux-policy)"
+dnf download --enable-repo=updates-archive --skip-unavailable \
+    "selinux-policy-devel-${policy_version}"
+devel_rpm="selinux-policy-devel-${policy_version}.noarch.rpm"
+if [[ ! -f "${devel_rpm}" ]]; then
+    echo "selinux-policy-devel-${policy_version} not found in Fedora repos."
+    echo "Falling back to direct download from Bodhi."
+    bodhi_dir=$(mktemp -d)
+    (
+        cd "${bodhi_dir}"
+        dnf install -y bodhi-client
+        bodhi updates download --builds "selinux-policy-${policy_version}" --gpg
+        dnf remove -y bodhi-client
+    )
+    mv "${bodhi_dir}/${devel_rpm}" .
+    rm -rf "${bodhi_dir}"
+fi
+dnf install -y --setopt=install_weak_deps=False --setopt=localpkg_gpgcheck=True "${devel_rpm}"
+rm -f "${devel_rpm}"
 
 policy_modules=(flatpakfull stdmalloc)
 

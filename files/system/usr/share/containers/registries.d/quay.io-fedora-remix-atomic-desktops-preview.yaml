@@ -1,0 +1,3 @@
+docker:
+  quay.io/fedora-remix-atomic-desktops-preview:
+    use-sigstore-attachments: true

@@ -21,6 +21,7 @@ rekor.sigstore.dev:443
 # pulling base images
 quay.io:443
 cdn01.quay.io:443
+builds.coreos.fedoraproject.org:443
 
 # Trivalent SLSA
 release-assets.githubusercontent.com:443

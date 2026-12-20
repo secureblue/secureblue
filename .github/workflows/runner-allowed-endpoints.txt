@@ -116,6 +116,7 @@ mirror.fcix.net:443
 mirror.lstn.net:443
 mirror.math.princeton.edu:443
 mirror.servaxnet.com:443
+mirror.spicernetworks.net:443
 mirrors.fedoraproject.org:443
 mirrors.mit.edu:443
 mirrors.xmission.com:443

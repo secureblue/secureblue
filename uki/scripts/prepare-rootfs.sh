@@ -69,6 +69,23 @@ kargs = [
 ]
 EOF
 
+# This closes a gap in the protection offered by UKIs by enforcing that
+# systemd-gpt-auto-generator rejects mounting partitions that aren't part of
+# the partition set we intentionally create during UKI installation. Otherwise,
+# an evil maid could create and invisibly mount/activate a side partition
+# for subsequent boots.
+#
+# See: https://github.com/secureblue/secureblue/issues/2844
+#
+# root=encrypted+unprotected: encrypted or not
+# esp=ignore: we have this but it gets mounted by boot.mount
+# =absent: ignore and log an error if present, for any other type
+cat >"/usr/lib/bootc/kargs.d/10-image-policy.toml" <<'EOF'
+kargs = [
+  "systemd.image_policy=root=encrypted+unprotected:esp=ignore:=absent",
+]
+EOF
+
 # bootc installation configuration.
 cat >"/usr/lib/bootc/install/80-rootfs.toml" <<'EOF'
 # Default to btrfs

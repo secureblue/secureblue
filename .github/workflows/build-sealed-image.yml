@@ -357,7 +357,7 @@ jobs:
         run: rm -vrf /tmp/keys
 
       - name: "Push to registry"
-        uses: redhat-actions/push-to-registry@v3.0.0
+        uses: redhat-actions/push-to-registry@v3.0.1
         id: push
         with:
           image: ${{ inputs.image }}

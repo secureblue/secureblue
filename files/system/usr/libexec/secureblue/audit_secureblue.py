@@ -142,14 +142,17 @@ def audit_modprobe(state):
                 Note(
                     _(
                         "The module {0} is blocked in {1}, "
-                        "but has been loaded due to Bluetooth being enabled."
+                        "but has been loaded due to Bluetooth support being enabled."
                     ).format(mod, modprobe_dir),
                     WARN,
                 )
             )
             if not recommended_bluetooth:
                 recommended_bluetooth = True
-                rec_lines = [_("To toggle Bluetooth, run:"), "$ ujust set-bluetooth-modules"]
+                rec_lines = [
+                    _("To disable Bluetooth support, run:"),
+                    "$ ujust set-bluetooth-modules",
+                ]
                 recs.append("\n".join(rec_lines))
             continue
         status = FAIL
@@ -200,10 +203,7 @@ def audit_sysctl(state):  # noqa: C901
                     and state["bluetooth_loaded"]
                 ): [
                     _("{0} should be {1}, but is actually {2}.").format(sysctl, expected, actual),
-                    _(
-                        "This is due to Bluetooth being enabled."
-                        "See the recommendation on how to toggle this."
-                    ),
+                    _("This is to support Bluetooth functionality."),
                 ],
             }
             for condition, note_lines in exceptions.items():

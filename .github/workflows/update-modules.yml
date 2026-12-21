@@ -124,7 +124,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
-      - uses: peter-evans/create-pull-request@v8.1.4
+      - uses: peter-evans/create-pull-request@v8.1.4 # zizmor: ignore[superfluous-actions]
         if: steps.check_commits.conclusion == 'success'
         with:
           add-paths: |

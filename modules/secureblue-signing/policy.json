@@ -126,6 +126,13 @@
                     }
                 }
             ],
+            "quay.io/fedora/fedora-coreos": [
+                {
+                    "type": "signedBy",
+                    "keyType": "GPGKeys",
+                    "keyPath": "/usr/share/pki/rpm-gpg/RPM-GPG-KEY-fedora-45-primary"
+                }
+            ],
             "ghcr.io/ublue-os": [
                 {
                     "type": "sigstoreSigned",

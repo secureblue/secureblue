@@ -78,6 +78,7 @@ jobs:
             # pulling base images
             quay.io:443
             cdn01.quay.io:443
+            builds.coreos.fedoraproject.org:443
 
             # Trivalent SLSA
             release-assets.githubusercontent.com:443
@@ -172,6 +173,7 @@ jobs:
             mirror.lstn.net:443
             mirror.math.princeton.edu:443
             mirror.servaxnet.com:443
+            mirror.spicernetworks.net:443
             mirrors.fedoraproject.org:443
             mirrors.mit.edu:443
             mirrors.xmission.com:443

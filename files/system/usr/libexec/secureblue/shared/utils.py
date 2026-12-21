@@ -401,12 +401,19 @@ class SystemdService:
     mask = partialmethod(_do_systemctl_action, "mask")
     unmask = partialmethod(_do_systemctl_action, "unmask")
 
-    def is_enabled(self) -> bool:
-        """Returns whether the systemd service is enabled."""
+    def _is(self, state: str) -> bool:
         # nosemgrep: dangerous-subprocess-use-audit
         systemctl = subprocess.run(  # nosec
-            ["/usr/bin/systemctl", "is-enabled", "--quiet", self.name],
+            ["/usr/bin/systemctl", f"is-{state}", "--quiet", self.name],
             check=False,
             capture_output=True,
         )
         return not systemctl.returncode
+
+    def is_enabled(self) -> bool:
+        """Returns whether the systemd service is enabled."""
+        return self._is("enabled")
+
+    def is_active(self) -> bool:
+        """Returns whether the systemd service is active."""
+        return self._is("active")

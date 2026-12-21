@@ -56,7 +56,7 @@ jobs:
           UKI_DB_KEY: ${{ secrets.UKI_DB_KEY }}
 
       - name: "Build container image"
-        uses: redhat-actions/buildah-build@v3.1.0
+        uses: redhat-actions/buildah-build@v3.2.0
         with:
           image: "systemd-boot"
           tags: "latest ${{ env.FEDORA_RELEASE }}"
@@ -74,7 +74,7 @@ jobs:
 
       - name: "Push to registry"
         id: push
-        uses: redhat-actions/push-to-registry@v3.0.0
+        uses: redhat-actions/push-to-registry@v3.0.1
         with:
           registry: "ghcr.io/${{ github.repository_owner }}"
           username: ${{ github.actor }}

@@ -309,7 +309,7 @@ jobs:
           UKI_PCR_KEY: ${{ secrets.UKI_PCR_KEY }}
 
       - name: "Build kernel container"
-        uses: redhat-actions/buildah-build@v3.1.0
+        uses: redhat-actions/buildah-build@v3.2.0
         with:
           image: ${{ inputs.image }}-kernel
           tags: ${{ inputs.base_tag }}-uki
@@ -319,7 +319,7 @@ jobs:
             BASE=ghcr.io/${{ github.repository_owner }}/${{ inputs.image }}@${{ inputs.base_digest }}
 
       - name: "Build base container"
-        uses: redhat-actions/buildah-build@v3.1.0
+        uses: redhat-actions/buildah-build@v3.2.0
         with:
           image: ${{ inputs.image }}-base
           tags: ${{ inputs.base_tag }}-uki
@@ -335,7 +335,7 @@ jobs:
             --volume /home/runner/work/${{ github.event.repository.name }}/${{ github.event.repository.name }}:/run/src
 
       - name: "Build final container"
-        uses: redhat-actions/buildah-build@v3.1.0
+        uses: redhat-actions/buildah-build@v3.2.0
         with:
           image: ${{ inputs.image }}
           tags: ${{ steps.tags.outputs.tags }}
@@ -357,7 +357,7 @@ jobs:
         run: rm -vrf /tmp/keys
 
       - name: "Push to registry"
-        uses: redhat-actions/push-to-registry@v3.0.0
+        uses: redhat-actions/push-to-registry@v3.0.1
         id: push
         with:
           image: ${{ inputs.image }}

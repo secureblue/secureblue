@@ -45,6 +45,7 @@ from auditor import (
     gettext_marker,
     global_audit,
 )
+from inner.bluetooth import BLUE_MOD_FILE, BLUE_MOD_TEXT
 from shared import anticheat, kargs_hardening
 from shared.ptrace import YAMA_DOC_URL, PtraceStatus, get_ptrace_status
 from shared.utils import (
@@ -219,7 +220,7 @@ def audit_signed_image(state):
 
 
 @audit
-def audit_modprobe(state):
+def audit_modprobe(state):  # noqa: C901
     """Check for modprobe overrides."""
     modprobe_dir = "/usr/lib/modprobe.d"
     modprobe_files = ("secureblue.conf", "secureblue-framebuffer.conf")
@@ -238,27 +239,25 @@ def audit_modprobe(state):
     status = PASS
     notes = []
     recs = []
-    recommended_bluetooth = False
+    bluetooth_enabled: bool | None = None
     for mod in unwanted_modules:
         if mod in ("bluetooth", "btusb"):
-            status = status.downgrade_to(WARN)
-            notes.append(
-                Note(
-                    _(
-                        "The module {0} is blocked in {1}, "
-                        "but has been loaded due to Bluetooth support being enabled."
-                    ).format(mod, modprobe_dir),
-                    WARN,
+            if bluetooth_enabled is None:
+                with open(BLUE_MOD_FILE) as f:
+                    content = "".join(f.readlines())
+                bluetooth_enabled = content == BLUE_MOD_TEXT
+            if bluetooth_enabled:
+                status = status.downgrade_to(WARN)
+                notes.append(
+                    Note(
+                        _(
+                            "The module {0} is blocked in {1}, "
+                            "but has been loaded due to Bluetooth support being enabled."
+                        ).format(mod, modprobe_dir),
+                        WARN,
+                    )
                 )
-            )
-            if not recommended_bluetooth:
-                recommended_bluetooth = True
-                rec_lines = [
-                    _("To disable Bluetooth support, run:"),
-                    "$ ujust set-bluetooth-modules off",
-                ]
-                recs.append("\n".join(rec_lines))
-            continue
+                continue
         status = FAIL
         notes.append(
             Note(
@@ -268,6 +267,12 @@ def audit_modprobe(state):
                 FAIL,
             )
         )
+    if bluetooth_enabled:
+        rec_lines = [
+            _("To disable Bluetooth support, run:"),
+            "$ ujust set-bluetooth-modules off",
+        ]
+        recs.append("\n".join(rec_lines))
     state["bluetooth_loaded"] = "bluetooth" in unwanted_modules
     yield Report(_("Ensuring no modprobe overrides"), status, notes=notes, recs=recs)
 

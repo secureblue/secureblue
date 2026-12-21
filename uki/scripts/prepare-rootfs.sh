@@ -46,26 +46,26 @@ rpm -e --nodeps "${grub_packages[@]}"
 # Add kargs to bootc kargs.d; see uki.sh where we parse these for the UKI.
 cat >"/usr/lib/bootc/kargs.d/10-rootfs.toml" <<'EOF'
 kargs = [
-  "rw",
-  "rootflags=compress=zstd:1",
+    "rw",
+    "rootflags=compress=zstd:1",
 ]
 EOF
 cat >"/usr/lib/bootc/kargs.d/10-plymouth.toml" <<'EOF'
 kargs = [
-  "quiet",
-  "rhgb",
-  "systemd.default_device_timeout_sec=0",
+    "quiet",
+    "rhgb",
+    "systemd.default_device_timeout_sec=0",
 ]
 EOF
 # Temporary. See: https://github.com/systemd/systemd/issues/40159 and
 # https://github.com/systemd/systemd/issues/40485.
 cat >"/usr/lib/bootc/kargs.d/20-tpm2-workaround.toml" <<'EOF'
 kargs = [
-  "rd.systemd.mask=systemd-tpm2-setup-early.service",
-  "systemd.mask=systemd-tpm2-setup-early.service",
-  "systemd.mask=systemd-tpm2-setup.service",
-  "systemd.mask=systemd-pcrphase.service",
-  "systemd.mask=systemd-pcrproduct.service",
+    "rd.systemd.mask=systemd-tpm2-setup-early.service",
+    "systemd.mask=systemd-tpm2-setup-early.service",
+    "systemd.mask=systemd-tpm2-setup.service",
+    "systemd.mask=systemd-pcrphase.service",
+    "systemd.mask=systemd-pcrproduct.service",
 ]
 EOF
 
@@ -82,7 +82,7 @@ EOF
 # =absent: ignore and log an error if present, for any other type
 cat >"/usr/lib/bootc/kargs.d/10-image-policy.toml" <<'EOF'
 kargs = [
-  "systemd.image_policy=root=encrypted+unprotected:esp=ignore:=absent",
+    "systemd.image_policy=root=encrypted+unprotected:esp=ignore:=absent",
 ]
 EOF
 

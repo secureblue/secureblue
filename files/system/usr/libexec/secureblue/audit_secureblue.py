@@ -151,7 +151,7 @@ def audit_modprobe(state):
                 recommended_bluetooth = True
                 rec_lines = [
                     _("To disable Bluetooth support, run:"),
-                    "$ ujust set-bluetooth-modules",
+                    "$ ujust set-bluetooth-modules off",
                 ]
                 recs.append("\n".join(rec_lines))
             continue

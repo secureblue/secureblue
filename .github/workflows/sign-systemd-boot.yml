@@ -74,7 +74,7 @@ jobs:
 
       - name: "Push to registry"
         id: push
-        uses: redhat-actions/push-to-registry@v3.0.1
+        uses: redhat-actions/push-to-registry@v3.0.0
         with:
           registry: "ghcr.io/${{ github.repository_owner }}"
           username: ${{ github.actor }}

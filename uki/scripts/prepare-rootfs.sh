@@ -82,7 +82,7 @@ EOF
 # =absent: ignore and log an error if present, for any other type
 cat >"/usr/lib/bootc/kargs.d/10-image-policy.toml" <<'EOF'
 kargs = [
-  "systemd.image_policy=root=encrypted+unprotected:esp=ignore:=absent",
+    "systemd.image_policy=root=encrypted+unprotected:esp=ignore:=absent",
 ]
 EOF
 

@@ -14,13 +14,13 @@ repos:
         exclude: "^\\.github/workflows/config/linkspector\\.yml$"
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # v0.17.6
+    rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4 # v0.17.7
     hooks:
       - id: ruff-check
       - id: ruff-format
 
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: 215bb92118226d035c9249075d1fe9808f8482f2 # v1.2.0
+    rev: ea59141dc67af79cd17c920e5f145b706af5442e # v1.4.0
     hooks:
       - id: ty
         args: [--isolated]

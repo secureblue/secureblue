@@ -240,12 +240,19 @@ def audit_modprobe(state):  # noqa: C901
     notes = []
     recs = []
     bluetooth_enabled: bool | None = None
+    permission_error = False
     for mod in unwanted_modules:
         if mod in ("bluetooth", "btusb"):
             if bluetooth_enabled is None:
-                with open(BLUE_MOD_FILE) as f:
-                    content = "".join(f.readlines())
-                bluetooth_enabled = content == BLUE_MOD_TEXT
+                try:
+                    with open(BLUE_MOD_FILE) as f:
+                        content = "".join(f.readlines())
+                    bluetooth_enabled = content == BLUE_MOD_TEXT
+                except FileNotFoundError:
+                    bluetooth_enabled = False
+                except PermissionError:
+                    permission_error = True
+                    bluetooth_enabled = False
             if bluetooth_enabled:
                 status = status.downgrade_to(WARN)
                 notes.append(
@@ -273,6 +280,10 @@ def audit_modprobe(state):  # noqa: C901
             "$ ujust set-bluetooth-modules off",
         ]
         recs.append("\n".join(rec_lines))
+    if permission_error:
+        notes.append(
+            Note(_("Unable to read Bluetooth override file at {0}.").format(BLUE_MOD_FILE), WARN)
+        )
     state["bluetooth_loaded"] = "bluetooth" in unwanted_modules
     yield Report(_("Ensuring no modprobe overrides"), status, notes=notes, recs=recs)
 

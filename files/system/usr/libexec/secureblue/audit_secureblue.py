@@ -141,7 +141,8 @@ def audit_modprobe(state):
             notes.append(
                 Note(
                     _(
-                        "The module {0} is blocked in {1}, but has been loaded due to Bluetooth being enabled."
+                        "The module {0} is blocked in {1}, "
+                        "but has been loaded due to Bluetooth being enabled."
                     ).format(mod, modprobe_dir),
                     WARN,
                 )

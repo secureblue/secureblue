@@ -375,7 +375,7 @@ jobs:
           sudo cp /tmp/policy.json /etc/containers/policy.json
 
       - name: Build secureblue
-        uses: blue-build/github-action@v1.14.0
+        uses: blue-build/github-action@v1.14.2
         env:
           KERNEL_PRIVKEY: ${{ secrets.KERNEL_PRIVKEY }}
         with:

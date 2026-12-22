@@ -12,7 +12,7 @@ cd "$(git rev-parse --show-toplevel)"
 mkdir -p sysext-tmp
 find sysext-tmp -mindepth 1 -delete
 
-if [[ "$(awk -F= '$1 == "ID" { print $2; exit }' /usr/lib/os-release)" != 'secureblue' ]]; then
+if [[ "$(awk -F= '$1 == "ID" { print $2; exit }' /usr/lib/os-release)" != '"secureblue"' ]]; then
     echo 'This script must be run on a secureblue system.' >&2
     exit 1
 fi

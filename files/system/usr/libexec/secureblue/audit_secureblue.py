@@ -46,10 +46,12 @@ from auditor import (
     global_audit,
 )
 from shared import anticheat, kargs_hardening
+from shared.bluetooth import BLUE_MOD_FILE, BLUE_MOD_TEXT
 from shared.ptrace import YAMA_DOC_URL, PtraceStatus, get_ptrace_status
 from shared.utils import (
     BootcBackend,
     Image,
+    SystemdService,
     command_stdout,
     command_succeeds,
     get_config_dir,
@@ -115,7 +117,7 @@ def audit_kargs():
 
 
 @audit
-def audit_sysctl():
+def audit_sysctl():  # noqa: C901
     """Check for sysctl overrides."""
     sysctl_file = "/usr/lib/sysctl.d/55-hardening.conf"
     with open(sysctl_file, encoding="utf-8") as f:
@@ -134,15 +136,40 @@ def audit_sysctl():
                 status = status.downgrade_to(INFO)
                 permission_error = True
                 continue
-            if sysctl == "kernel.printk" and actual == "15 3 3 3":
-                status = status.downgrade_to(WARN)
-                note_lines = [
-                    _("{0} should be {1}, but is actually {2}.").format(sysctl, expected, actual),
-                    _("This is likely due to a kernel fault, as documented in `{0}`.").format(
-                        "man 2 syslog"
+            exception = False
+            exceptions: list[tuple[bool, list[str]]] = [
+                (
+                    (sysctl == "kernel.printk" and actual == "15 3 3 3"),
+                    [
+                        _("{0} should be {1}, but is actually {2}.").format(
+                            sysctl, expected, actual
+                        ),
+                        _("This is likely due to a kernel fault, as documented in `{0}`.").format(
+                            "man 2 syslog"
+                        ),
+                    ],
+                ),
+                (
+                    (
+                        sysctl == "crypto.af_alg_restrict"
+                        and actual == "1"
+                        and SystemdService("bluetooth.service").is_active()
                     ),
-                ]
-                notes.append(Note("\n".join(note_lines), WARN))
+                    [
+                        _("{0} should be {1}, but is actually {2}.").format(
+                            sysctl, expected, actual
+                        ),
+                        _("This is to support Bluetooth functionality."),
+                    ],
+                ),
+            ]
+            for condition, note_lines in exceptions:
+                if condition:
+                    exception = True
+                    status = status.downgrade_to(WARN)
+                    notes.append(Note("\n".join(note_lines), WARN))
+                    break
+            if exception:
                 break
             sysctl_status = validate_sysctl(sysctl, actual, expected)
             if sysctl_status != PASS:
@@ -193,7 +220,7 @@ def audit_signed_image(state):
 
 
 @audit
-def audit_modprobe(state):
+def audit_modprobe(state):  # noqa: C901
     """Check for modprobe overrides."""
     modprobe_dir = "/usr/lib/modprobe.d"
     modprobe_files = ("secureblue.conf", "secureblue-framebuffer.conf")
@@ -211,7 +238,33 @@ def audit_modprobe(state):
     unwanted_modules.sort()
     status = PASS
     notes = []
+    recs = []
+    bluetooth_enabled: bool | None = None
+    permission_error = False
     for mod in unwanted_modules:
+        if mod in ("bluetooth", "btusb"):
+            if bluetooth_enabled is None:
+                try:
+                    with open(BLUE_MOD_FILE) as f:
+                        content = f.read()
+                    bluetooth_enabled = content == BLUE_MOD_TEXT
+                except FileNotFoundError:
+                    bluetooth_enabled = False
+                except PermissionError:
+                    permission_error = True
+                    bluetooth_enabled = False
+            if bluetooth_enabled:
+                status = status.downgrade_to(WARN)
+                notes.append(
+                    Note(
+                        _(
+                            "The module {0} is blocked in {1}, "
+                            "but has been loaded due to Bluetooth support being enabled."
+                        ).format(mod, modprobe_dir),
+                        WARN,
+                    )
+                )
+                continue
         status = FAIL
         notes.append(
             Note(
@@ -221,8 +274,18 @@ def audit_modprobe(state):
                 FAIL,
             )
         )
+    if bluetooth_enabled:
+        rec_lines = [
+            _("To disable Bluetooth support, run:"),
+            "$ ujust set-bluetooth-modules off",
+        ]
+        recs.append("\n".join(rec_lines))
+    if permission_error:
+        notes.append(
+            Note(_("Unable to read Bluetooth override file at {0}.").format(BLUE_MOD_FILE), WARN)
+        )
     state["bluetooth_loaded"] = "bluetooth" in unwanted_modules
-    yield Report(_("Ensuring no modprobe overrides"), status, notes=notes)
+    yield Report(_("Ensuring no modprobe overrides"), status, notes=notes, recs=recs)
 
 
 @audit

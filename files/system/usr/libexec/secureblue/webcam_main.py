@@ -79,7 +79,8 @@ def main() -> int:
         "webcam.py",
         read_write_paths=[WEBCAM_MOD_DIR],
         remove_sandbox_arguments=["--property=ProtectKernelModules"],
-        allowed_syscalls=["init_module"],
+        allowed_syscalls=["finit_module"],
+        capabilities=["CAP_SYS_MODULE"]
     )
     match mode:
         case "on" | "off":

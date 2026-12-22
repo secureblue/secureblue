@@ -12,7 +12,7 @@ import os
 import subprocess
 import sys
 
-from shared.bluetooth import BLUE_MOD_FILE, BLUE_MOD_TEXT
+from shared.bluetooth import BLUE_KMODS, BLUE_MOD_FILE
 from shared.utils import SystemdService
 
 

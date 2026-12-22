@@ -246,7 +246,7 @@ def audit_modprobe(state):  # noqa: C901
             if bluetooth_enabled is None:
                 try:
                     with open(BLUE_MOD_FILE) as f:
-                        content = "".join(f.readlines())
+                        content = f.read()
                     bluetooth_enabled = content == BLUE_MOD_TEXT
                 except FileNotFoundError:
                     bluetooth_enabled = False

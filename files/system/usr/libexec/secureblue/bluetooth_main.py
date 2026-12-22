@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Final
 
 from shared import sandbox
+from shared.bluetooth import BLUE_MOD_DIR, BLUE_MOD_FILE
 from shared.utils import (
     ask_yes_no,
     is_module_loaded,
@@ -39,9 +40,6 @@ ujust set-bluetooth-modules status
 ujust set-bluetooth-modules --help
     Prints this message.
 """
-
-BLUE_MOD_DIR: Final[str] = "/etc/modprobe.d"
-BLUE_MOD_FILE: Final[str] = f"{BLUE_MOD_DIR}/99-bluetooth.conf"
 
 
 def print_status(enabled_by_file: bool) -> None:

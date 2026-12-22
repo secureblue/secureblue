@@ -45,8 +45,8 @@ from auditor import (
     gettext_marker,
     global_audit,
 )
-from inner.bluetooth import BLUE_MOD_FILE, BLUE_MOD_TEXT
 from shared import anticheat, kargs_hardening
+from shared.bluetooth import BLUE_MOD_FILE, BLUE_MOD_TEXT
 from shared.ptrace import YAMA_DOC_URL, PtraceStatus, get_ptrace_status
 from shared.utils import (
     BootcBackend,

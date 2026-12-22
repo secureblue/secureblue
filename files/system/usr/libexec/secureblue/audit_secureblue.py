@@ -23,6 +23,7 @@ import traceback
 from pathlib import Path
 from typing import Final, assert_never
 
+import yaml
 from audit_flatpak import check_flatpak_permissions, parse_flatpak_permissions
 from audit_utils import (
     analyze_active_container_policy,
@@ -44,11 +45,13 @@ from auditor import (
     gettext_marker,
     global_audit,
 )
-from shared import kargs_hardening
+from shared import anticheat, kargs_hardening
+from shared.bluetooth import BLUE_MOD_FILE, BLUE_MOD_TEXT
 from shared.ptrace import YAMA_DOC_URL, PtraceStatus, get_ptrace_status
 from shared.utils import (
     BootcBackend,
     Image,
+    SystemdService,
     command_stdout,
     command_succeeds,
     get_config_dir,
@@ -114,7 +117,7 @@ def audit_kargs():
 
 
 @audit
-def audit_sysctl():
+def audit_sysctl():  # noqa: C901
     """Check for sysctl overrides."""
     sysctl_file = "/usr/lib/sysctl.d/55-hardening.conf"
     with open(sysctl_file, encoding="utf-8") as f:
@@ -133,24 +136,50 @@ def audit_sysctl():
                 status = status.downgrade_to(INFO)
                 permission_error = True
                 continue
-            if sysctl == "kernel.printk" and actual == "15 3 3 3":
-                status = WARN
-                note_lines = [
-                    _("{0} should be {1}, but is actually {2}.").format(sysctl, expected, actual),
-                    _("This is likely due to a kernel fault, as documented in `{0}`.").format(
-                        "man 2 syslog"
+            exception = False
+            exceptions: list[tuple[bool, list[str]]] = [
+                (
+                    (sysctl == "kernel.printk" and actual == "15 3 3 3"),
+                    [
+                        _("{0} should be {1}, but is actually {2}.").format(
+                            sysctl, expected, actual
+                        ),
+                        _("This is likely due to a kernel fault, as documented in `{0}`.").format(
+                            "man 2 syslog"
+                        ),
+                    ],
+                ),
+                (
+                    (
+                        sysctl == "crypto.af_alg_restrict"
+                        and actual == "1"
+                        and SystemdService("bluetooth.service").is_active()
                     ),
-                ]
-                notes.append(Note("\n".join(note_lines), WARN))
+                    [
+                        _("{0} should be {1}, but is actually {2}.").format(
+                            sysctl, expected, actual
+                        ),
+                        _("This is to support Bluetooth functionality."),
+                    ],
+                ),
+            ]
+            for condition, note_lines in exceptions:
+                if condition:
+                    exception = True
+                    status = status.downgrade_to(WARN)
+                    notes.append(Note("\n".join(note_lines), WARN))
+                    break
+            if exception:
                 break
-            if not validate_sysctl(sysctl, actual, expected):
-                status = FAIL
+            sysctl_status = validate_sysctl(sysctl, actual, expected)
+            if sysctl_status != PASS:
+                status = status.downgrade_to(sysctl_status)
                 notes.append(
                     Note(
                         _("{0} should be {1}, but is actually {2}.").format(
                             sysctl, expected, actual
                         ),
-                        FAIL,
+                        sysctl_status,
                     )
                 )
                 break
@@ -191,7 +220,7 @@ def audit_signed_image(state):
 
 
 @audit
-def audit_modprobe(state):
+def audit_modprobe(state):  # noqa: C901
     """Check for modprobe overrides."""
     modprobe_dir = "/usr/lib/modprobe.d"
     modprobe_files = ("secureblue.conf", "secureblue-framebuffer.conf")
@@ -209,7 +238,33 @@ def audit_modprobe(state):
     unwanted_modules.sort()
     status = PASS
     notes = []
+    recs = []
+    bluetooth_enabled: bool | None = None
+    permission_error = False
     for mod in unwanted_modules:
+        if mod in ("bluetooth", "btusb"):
+            if bluetooth_enabled is None:
+                try:
+                    with open(BLUE_MOD_FILE) as f:
+                        content = f.read()
+                    bluetooth_enabled = content == BLUE_MOD_TEXT
+                except FileNotFoundError:
+                    bluetooth_enabled = False
+                except PermissionError:
+                    permission_error = True
+                    bluetooth_enabled = False
+            if bluetooth_enabled:
+                status = status.downgrade_to(WARN)
+                notes.append(
+                    Note(
+                        _(
+                            "The module {0} is blocked in {1}, "
+                            "but has been loaded due to Bluetooth support being enabled."
+                        ).format(mod, modprobe_dir),
+                        WARN,
+                    )
+                )
+                continue
         status = FAIL
         notes.append(
             Note(
@@ -219,8 +274,18 @@ def audit_modprobe(state):
                 FAIL,
             )
         )
+    if bluetooth_enabled:
+        rec_lines = [
+            _("To disable Bluetooth support, run:"),
+            "$ ujust set-bluetooth-modules off",
+        ]
+        recs.append("\n".join(rec_lines))
+    if permission_error:
+        notes.append(
+            Note(_("Unable to read Bluetooth override file at {0}.").format(BLUE_MOD_FILE), WARN)
+        )
     state["bluetooth_loaded"] = "bluetooth" in unwanted_modules
-    yield Report(_("Ensuring no modprobe overrides"), status, notes=notes)
+    yield Report(_("Ensuring no modprobe overrides"), status, notes=notes, recs=recs)
 
 
 @audit
@@ -352,10 +417,45 @@ def audit_trivalent_flatpak_exec(state):
 
 
 @audit
-@depends_on("audit_container_userns")
+def audit_anticheat(state):
+    """Check for security reductions to support anticheat"""
+    anticheat_conf_set = anticheat.SYSCTL_CONF_PATH.exists()
+    state["anticheat_conf_set"] = anticheat_conf_set
+    status = PASS
+    note = None
+    rec = None
+    if anticheat_conf_set:
+        status = WARN
+        note = Note(
+            _("The kernel tunable {0} has been reduced to support anticheat.").format(
+                "vm.mmap_rnd_bits"
+            ),
+            status,
+        )
+        rec_lines = [
+            note.text,
+            _("To disable anticheat support, run:"),
+            "$ ujust set-anticheat-support off",
+        ]
+        rec = "\n".join(rec_lines)
+    yield Report(
+        _("Checking for anticheat-related security degradations"), status, notes=note, recs=rec
+    )
+
+
+@audit
+@depends_on("audit_container_userns", "audit_anticheat")
 def audit_ptrace(state):
     """Ensure ptrace is forbidden."""
     ptrace_status = get_ptrace_status()
+    state["ptrace_allowed"] = ptrace_status != PtraceStatus.DISABLED
+    if state["anticheat_conf_set"]:
+        command_rec = (
+            _("To disable anticheat support and forbid ptrace, run:"),
+            "$ ujust set-anticheat-support off",
+        )
+    else:
+        command_rec = (_("To forbid ptrace, run:"), "$ ujust set-ptrace off")
     match ptrace_status:
         case PtraceStatus.DISABLED:
             status = PASS
@@ -384,8 +484,7 @@ def audit_ptrace(state):
                 note_text,
                 _("For more info on what this means, see:"),
                 YAMA_DOC_URL,
-                _("To forbid ptrace, run:"),
-                "$ ujust set-ptrace off",
+                *command_rec,
             ]
             rec = "\n".join(rec_lines)
         case PtraceStatus.ADMIN_ONLY:
@@ -398,8 +497,7 @@ def audit_ptrace(state):
                 note_text,
                 _("For more info on what this means, see:"),
                 YAMA_DOC_URL,
-                _("To forbid ptrace, run:"),
-                "$ ujust set-ptrace off",
+                *command_rec,
             ]
             rec = "\n".join(rec_lines)
         case PtraceStatus.CONTAINER_ONLY:
@@ -408,15 +506,10 @@ def audit_ptrace(state):
                 "ptrace_scope = 1"
             )
             note = Note(note_text, status)
-            rec_lines = [
-                note_text,
-                _("To forbid ptrace, run:"),
-                "$ ujust set-ptrace off",
-            ]
+            rec_lines = [note_text, *command_rec]
             rec = "\n".join(rec_lines)
         case unreachable:
             assert_never(unreachable)
-    state["ptrace_allowed"] = status != PASS
     yield Report(_("Ensuring ptrace is forbidden"), status, notes=note, recs=rec)
 
 
@@ -853,6 +946,9 @@ def audit_xwayland(state):
         case Image.SERICEA:
             de = _("Sway")
             override_path = Path("/etc/sway/config.d/99-noxwayland.conf")
+        case Image.COSMIC:
+            de = _("COSMIC")
+            override_path = Path("/etc/environment.d/99-noxwayland.conf")
         case _:
             return
     if override_path.is_file():
@@ -1294,6 +1390,47 @@ def audit_flatpak_remotes():
         else:
             status = PASS
         yield Report(_("Auditing flatpak remote {0}").format(name), status, notes=note)
+
+
+@audit
+@categorize("flatpak", SKIP_IF_ROOT)
+def audit_flatpak_browsers():
+    """Ensure no web browsers are installed through Flatpak."""
+    if not command_succeeds("command", "-v", "flatpak"):
+        return
+
+    status = PASS
+    notes = []
+    recs = []
+
+    try:
+        with open("/usr/share/secureblue/etc/bazaar/blocklist.yaml") as blocklist:
+            blocked_browsers: list[str] = yaml.safe_load(blocklist)["blocklists"][0]["block"]
+
+        flatpaks = set(
+            command_stdout("flatpak", "list", "--app", "--columns=application").splitlines()
+        )
+        for app in sorted(flatpaks):
+            if not app:
+                continue
+            if app in blocked_browsers:
+                status = status.downgrade_to(FAIL)
+                note = Note(
+                    _("{0} is a web browser whose sandbox is degraded by Flatpak.").format(app),
+                    FAIL,
+                )
+                notes.append(note)
+                recs.append(
+                    "\n".join([note.text, _("To uninstall it, run:"), f"$ flatpak uninstall {app}"])
+                )
+    except FileNotFoundError:
+        status = UNKNOWN
+        note = Note(_("Flatpak is installed, but the browser list could not be found."), UNKNOWN)
+        notes.append(note)
+
+    yield Report(
+        _("Ensuring no web browsers are installed through Flatpak"), status, notes=notes, recs=recs
+    )
 
 
 @audit

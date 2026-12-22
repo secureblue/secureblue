@@ -1,5 +1,5 @@
 /* Overwrites polkit rule that allows rpm-ostree install to be used without wheel auth
-   Allows only upgrades without wheel auth
+ * Allows only upgrades without wheel auth
  */
 polkit.addRule(function(action, subject) {
     if (action.id === "org.projectatomic.rpmostree1.upgrade" &&

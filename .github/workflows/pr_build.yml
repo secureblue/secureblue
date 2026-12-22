@@ -30,7 +30,7 @@ jobs:
 
     steps:
       - name: Enable egress auditing
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: block
           # Do not edit directly. Instead:
@@ -60,6 +60,7 @@ jobs:
             # pulling base images
             quay.io:443
             cdn01.quay.io:443
+            builds.coreos.fedoraproject.org:443
 
             # Trivalent SLSA
             release-assets.githubusercontent.com:443
@@ -91,6 +92,14 @@ jobs:
 
             # Fedora archive
             fedoraproject-updates-archive.fedoraproject.org:443
+
+            # Fedora Bodhi and related systems
+            bodhi.fedoraproject.org:443
+            id.fedoraproject.org:443
+            koji.fedoraproject.org:443
+            kojipkgs.fedoraproject.org:443
+            src.fedoraproject.org:443
+            wildcard.fedoraproject.org:443
 
             # Pull various cosign pubkeys
             raw.githubusercontent.com:443
@@ -146,6 +155,7 @@ jobs:
             mirror.lstn.net:443
             mirror.math.princeton.edu:443
             mirror.servaxnet.com:443
+            mirror.spicernetworks.net:443
             mirrors.fedoraproject.org:443
             mirrors.mit.edu:443
             mirrors.xmission.com:443
@@ -179,7 +189,7 @@ jobs:
             ##### END ALLOWED ENDPOINT LIST #####
 
       - name: Checkout repo
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
@@ -199,12 +209,12 @@ jobs:
           } >> "${GITHUB_OUTPUT}"
 
       - name: Build secureblue
-        uses: blue-build/github-action@fb86c457fd3d0e13d5e9c1875c6305cf28b09234 # v1.14.0
+        uses: blue-build/github-action@v1.14.2
         env:
           KERNEL_PRIVKEY: ${{ steps.test_keys.outputs.kernel_privkey }}
         with:
           # renovate: datasource=github-releases depName=blue-build/cli
-          cli_version: v0.9.41
+          cli_version: v0.9.42
           recipe: ${{ inputs.recipe }}
           push: false
           registry_token: ${{ github.token }}

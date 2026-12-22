@@ -6,7 +6,6 @@
 
 set -euo pipefail
 
-
 nvidia_packages_list=('libva-nvidia-driver' 'nvidia-container-toolkit')
 
 is_desktop="false"

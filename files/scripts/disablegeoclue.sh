@@ -9,4 +9,4 @@ set -euo pipefail
 echo "Disabling the location service"
 
 # Append "Hidden=true" to prevent GeoClue Demo Agent from auto-starting
-echo "Hidden=true" >> /etc/xdg/autostart/geoclue-demo-agent.desktop
+echo "Hidden=true" >>/etc/xdg/autostart/geoclue-demo-agent.desktop

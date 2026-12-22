@@ -11,12 +11,9 @@ The sandboxed bluetooth toggle function
 import os
 import subprocess
 import sys
-from typing import Final
 
+from shared.bluetooth import BLUE_MOD_FILE, BLUE_MOD_TEXT
 from shared.utils import SystemdService
-
-BLUE_KMODS: Final[list[str]] = ["bluetooth", "btusb"]
-BLUE_MOD_FILE: Final[str] = "/etc/modprobe.d/99-bluetooth.conf"
 
 
 def main() -> int:

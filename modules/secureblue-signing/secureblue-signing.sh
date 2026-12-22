@@ -29,7 +29,7 @@ jq --arg image_registry "${IMAGE_REGISTRY}" \
         {
             "type": "sigstoreSigned",
             "keyPaths": [
-              ("/usr/share/pki/containers/" + $image_registry_title + "-2025.pub")
+                ("/usr/share/pki/containers/" + $image_registry_title + "-2025.pub")
             ],
             "signedIdentity": {
                 "type": "matchRepository"

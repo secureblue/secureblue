@@ -11,14 +11,16 @@ base-image: ghcr.io/secureblue/sericea-main-hardened
 image-version: latest
 
 cosign-version: none
-nushell-version: none
+nushell-version: "default@sha256:cc8e2a552602d2ac3bc7a98e162bb68588d8e39fc50b2f5f2e0ca92db4d25cea"
+blue-build-tag: none
 
 platforms:
   - linux/amd64
 
 modules:
   - from-file: common/nvidia-install.yml
-  - from-file: common/final-modules.yml
   - type: script
+    source: ghcr.io/blue-build/modules@sha256:5ae75be8ac0215cb89b80bd4e4e606744b799706722c21ba357f8257ddd71a12
     scripts:
       - setswaynvidiaenvironment.sh
+  - from-file: common/final-modules.yml

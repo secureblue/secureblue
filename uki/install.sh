@@ -69,11 +69,13 @@ cat >/etc/containers/policy.json <<EOF
     }
 }
 EOF
+# editorconfig-checker-disable
 cat >/etc/containers/registries.d/secureblue.yaml <<EOF
 docker:
   ghcr.io/${github_repo_owner,,}:
     use-sigstore-attachments: true
 EOF
+# editorconfig-checker-enable
 
 verifier_tmpdir=$(mktemp -d)
 pushd "${verifier_tmpdir}"
@@ -341,6 +343,7 @@ chcon -R "unconfined_u:object_r:virt_home_t:s0" "${var_dir}/home/${username}/.co
 
 # Optionally install shim.
 clear
+# editorconfig-checker-disable
 cat <<'EOF'
 Choose a secure boot option:
 
@@ -355,6 +358,7 @@ Choose a secure boot option:
    requires an option ROM to work.
 
 EOF
+# editorconfig-checker-enable
 read -r -p "Choose an option (1 or 2): " secure_boot
 if [[ "${secure_boot}" != "2" ]]; then
     if [[ "${secure_boot}" != "1" ]]; then
@@ -371,7 +375,7 @@ if [[ "${secure_boot}" != "2" ]]; then
     # Install shim.
     # Install the shim EFI binaries.
     cp "${shim_dir}"/BOOT/* /mnt/boot/EFI/BOOT/
-    cp -r "${shim_dir}/fedora" /mnt/boot/EFI/
+    cp -R "${shim_dir}/fedora" /mnt/boot/EFI/
     # mmx64.efi is MokManager, and we want it to run by default.
     cp "${shim_dir}/fedora/mmx64.efi" /mnt/boot/EFI/BOOT/
     # Rename systemd-boot to grubx64.efi as this is hardcoded into shim.

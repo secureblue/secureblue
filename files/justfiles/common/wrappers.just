@@ -75,12 +75,15 @@
 @set-dhcp-hostname-sending *args:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/dhcp_hostname_sending_main.py "$@"
 
-# Configure ptrace support (for anticheat, debugging tools, etc.)
+# Configure ptrace support (e.g. for debugging tools)
 [positional-arguments]
 @set-ptrace *args:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/set_ptrace.py "$@"
 
-alias set-anticheat-support := set-ptrace
+# Toggle anticheat support
+[positional-arguments]
+@set-anticheat-support *args:
+    exec /usr/bin/python3 -Es /usr/libexec/secureblue/set_anticheat_support.py "$@"
 
 # Boot into this device's BIOS/UEFI screen.
 @bios:

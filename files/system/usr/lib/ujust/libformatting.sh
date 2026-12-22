@@ -33,7 +33,7 @@ declare -r unhide=$'\033[28m'
 ## Function to generate a clickable link, you can call this using
 # url=$(Urllink "https://ublue.it" "Visit the ublue website")
 # echo "${url}"
-function Urllink (){
+function Urllink() {
     URL=$1
     TEXT=$2
 

@@ -21,6 +21,7 @@ rekor.sigstore.dev:443
 # pulling base images
 quay.io:443
 cdn01.quay.io:443
+builds.coreos.fedoraproject.org:443
 
 # Trivalent SLSA
 release-assets.githubusercontent.com:443
@@ -52,6 +53,14 @@ repo.secureblue.dev:443
 
 # Fedora archive
 fedoraproject-updates-archive.fedoraproject.org:443
+
+# Fedora Bodhi and related systems
+bodhi.fedoraproject.org:443
+id.fedoraproject.org:443
+koji.fedoraproject.org:443
+kojipkgs.fedoraproject.org:443
+src.fedoraproject.org:443
+wildcard.fedoraproject.org:443
 
 # Pull various cosign pubkeys
 raw.githubusercontent.com:443
@@ -107,6 +116,7 @@ mirror.fcix.net:443
 mirror.lstn.net:443
 mirror.math.princeton.edu:443
 mirror.servaxnet.com:443
+mirror.spicernetworks.net:443
 mirrors.fedoraproject.org:443
 mirrors.mit.edu:443
 mirrors.xmission.com:443

@@ -47,7 +47,7 @@ jobs:
       id-token: write # Needed for token generation for signing
     steps:
       - name: Enable egress auditing
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: block
           # Do not edit directly. Instead:
@@ -77,6 +77,7 @@ jobs:
             # pulling base images
             quay.io:443
             cdn01.quay.io:443
+            builds.coreos.fedoraproject.org:443
 
             # Trivalent SLSA
             release-assets.githubusercontent.com:443
@@ -108,6 +109,14 @@ jobs:
 
             # Fedora archive
             fedoraproject-updates-archive.fedoraproject.org:443
+
+            # Fedora Bodhi and related systems
+            bodhi.fedoraproject.org:443
+            id.fedoraproject.org:443
+            koji.fedoraproject.org:443
+            kojipkgs.fedoraproject.org:443
+            src.fedoraproject.org:443
+            wildcard.fedoraproject.org:443
 
             # Pull various cosign pubkeys
             raw.githubusercontent.com:443
@@ -163,6 +172,7 @@ jobs:
             mirror.lstn.net:443
             mirror.math.princeton.edu:443
             mirror.servaxnet.com:443
+            mirror.spicernetworks.net:443
             mirrors.fedoraproject.org:443
             mirrors.mit.edu:443
             mirrors.xmission.com:443
@@ -196,7 +206,7 @@ jobs:
             ##### END ALLOWED ENDPOINT LIST #####
 
       - name: Checkout repo
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
@@ -274,7 +284,7 @@ jobs:
           if [[ "$BASE_IMAGE" == "ghcr.io/${GITHUB_REPOSITORY_OWNER}/"* ]]; then
             UPSTREAM_PUBKEY='./cosign.pub'
           else
-            UPSTREAM_PUBKEY='./files/system/usr/share/pki/containers/quay.io-fedora-ostree-desktops.pub'
+            UPSTREAM_PUBKEY='./files/system/usr/share/pki/containers/quay.io-fedora-remix-atomic-desktops-preview.pub'
           fi
           if ! cosign verify --key "${UPSTREAM_PUBKEY}" "${UPSTREAM_CONTAINER}" | jq; then
             echo "NOTICE: Verification failed. Please ensure your public key is correct."
@@ -287,13 +297,90 @@ jobs:
         run: |
           echo "digestfile=$(mktemp)" >>"${GITHUB_OUTPUT}"
 
+      - name: Check nushell image signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "-----BEGIN PUBLIC KEY-----
+          MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEwiwNFTt7vkELWV5ttX3RE7/VZcnM
+          Wmd8+TQgP+OJ5Ip213jT6xa+8uxjDhjtRWIVa89iV+zLbbvZbMvpNW0Xmw==
+          -----END PUBLIC KEY-----" > /tmp/blue-build-nushell-image.pub
+
+          jq --arg image_registry "ghcr.io/blue-build/nushell-image" \
+              '.transports.docker |=
+              { $image_registry: [
+                  {
+                      "type": "sigstoreSigned",
+                      "keyPaths": [
+                        "/tmp/blue-build-nushell-image.pub"
+                      ],
+                      "signedIdentity": {
+                          "type": "matchRepository"
+                      }
+                  }
+              ] } + .' /etc/containers/policy.json \
+              >/tmp/policy.json
+          sudo cp /tmp/policy.json /etc/containers/policy.json
+
+      - name: Check Fedora CoreOS image signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "-----BEGIN PGP PUBLIC KEY BLOCK-----
+
+          mQINBGiIvJgBEAD3LK442lirRR/SSY884GtAlFjC4VbtOW82pks44Nu/7sbWQObo
+          A9kyCs69j/lCFKsq12yU+yk0rOSNHQT1aKwe64GOi9MokcOYK1gq0DtBvakl25o1
+          pnBok+zuBUfwTQAsNTbevw1t5rdBJKusnuPPHjTnVdjVS9HU4QhZunI/7Y9QleX2
+          oXkN2VFi0mhF2y8gU4Tve0xxSTjfgYM6ObV3W9vMusxmAabvCfdcVPpy9iEZxyjw
+          NL4Svkw3bt50plmnRuWRXA+P6R3SK/1XKBW/9jVr4bgs6d763VfVCMbKLpQvuWIX
+          6/UUOEc9LDziEjxjNBPFfLq+N7kN8235B26fuj+3XM2OqLtRv4/bl0Mryn13VrJl
+          hvdLSlmkjROlzywrGvZ/geqyqaSuEZMnWN6znxV/qt8+tEHJXNFO882wHOLTq+5F
+          6Bm/aJvdGxSffIFQyylcEzGaNgsH7AvkZPMqk2nMJ3y1KQx+LxdLM5hwGSexdaQ0
+          wyW5DMH1Xn49J0nNE/IPWgBlRVAz146CNHMy0kR0J9dAUxg+1GeGKYnZ+q9mvs07
+          82rFUqgJLq1gIBEVxYVh8eaO4u1wxWb+/LSx6OjZ7yFmZjN3c6V67Fwql/0EONic
+          QgI/2FyxLeYmQr19Cl3EY7b50Ql95RT5OqtAnqcYrzsjuv4n489F/ObRjwARAQAB
+          tDFGZWRvcmEgKDQ1KSA8ZmVkb3JhLTQ1LXByaW1hcnlAZmVkb3JhcHJvamVjdC5v
+          cmc+iQJSBBMBCAA8FiEET1CmEUzVxpdqfxF5ZVpLAvV3hh4FAmiIvJgCGw8FCwkI
+          BwIDIgIBBhUKCQgLAgQWAgMBAh4HAheAAAoJEGVaSwL1d4YeErcQAMnCTVRF+W1A
+          W2kE9vQrqEXFj7wPXIH1uiwUAKtpLffjoD8SFekU6AqhrvMS1JgS0NsTwwvqbZXe
+          Zl7eTgMZ8XPxhufZ272pUaIDMlREnvoLEHb/HTbcSP8bBdCEzc5FwSNgwZEYRTC/
+          OVhJ1isF54fd3JC9741feCgPOMG94dj1VX7FlZuq1AQsXKvI9H3GEm6DiqHg4nVR
+          WprMP7/sKqrgNSWx4s0zC/4WpALOgLXJO8qZOtul9SzcPmt4E56jjJ7TNX3uQcgu
+          0zKFdzb92tJ6WLpVsFk5AgBoZFSi7xZEh+nQzu/PwMorxNyw2WvKR5+avWQCY/WO
+          pmPIBAL4IevB/sGyrDVdh1ZNMTMIf3Pz3jkn2BGMOAo4ohP+5P4hFzt/4nOm5fL6
+          DpJxlCcWaFjMuZgdJY9IHqRcwtnX4nGnrv0cbYAjt59cnHuzqzW84KWJcDEy+3v6
+          jAhHn6UM27CGCN99hfh7zhj+fMcOOyugCwxbjke123uNC80J1WADB0KF99en1p1f
+          1VHBOfS3IS8ezmlWFrllrG0Rxl1a9LDkQJivH5mV0HNmYvRPlWky/mP7q66TRHKs
+          JfD7idqM7pdf6u4vYpGq/MlbGgK4xCm7geaoLWDN5zExgrgZFzgtieIEa2M1uumj
+          BRh9EFo/y5xhwu9mVgCJmLCLW/ByEYJE
+          =7kLn
+          -----END PGP PUBLIC KEY BLOCK-----" > /tmp/RPM-GPG-KEY-fedora-45-primary
+
+          echo "docker:
+            quay.io/fedora/fedora-coreos:
+              lookaside: https://builds.coreos.fedoraproject.org/prod/signatures/oci" > /tmp/fedora-coreos.yaml
+          sudo mkdir -p /etc/containers/registries.d
+          sudo cp /tmp/fedora-coreos.yaml /etc/containers/registries.d/fedora-coreos.yaml
+          sudo chmod 0644 /etc/containers/registries.d/fedora-coreos.yaml
+
+          jq --arg image_registry "quay.io/fedora/fedora-coreos" \
+              '.transports.docker[$image_registry] = [
+                  {
+                      "type": "signedBy",
+                      "keyType": "GPGKeys",
+                      "keyPath": "/tmp/RPM-GPG-KEY-fedora-45-primary"
+                  }
+              ]' /etc/containers/policy.json \
+              >/tmp/policy.json
+          sudo cp /tmp/policy.json /etc/containers/policy.json
+
       - name: Build secureblue
-        uses: blue-build/github-action@fb86c457fd3d0e13d5e9c1875c6305cf28b09234 # v1.14.0
+        uses: blue-build/github-action@v1.14.2
         env:
           KERNEL_PRIVKEY: ${{ secrets.KERNEL_PRIVKEY }}
         with:
           # renovate: datasource=github-releases depName=blue-build/cli
-          cli_version: v0.9.41
+          cli_version: v0.9.42
           recipe: ${{ inputs.recipe }}
           cosign_private_key: ${{ secrets.SIGNING_SECRET }}
           registry_token: ${{ github.token }}
@@ -326,11 +413,11 @@ jobs:
       actions: read # to detect the Github Actions environment
       contents: read
       id-token: write # to create OIDC tokens for signing
-    uses: slsa-framework/actions/.github/workflows/attest_actions.yml@v0.2.0 # zizmor: ignore[unpinned-uses]
+    uses: slsa-framework/actions/.github/workflows/attest_actions.yml@v0.2.3 # zizmor: ignore[unpinned-uses]
     with:
       build-from-source: false
       # renovate: datasource=github-releases depName=slsa-framework/attester
-      version: v0.1.1
+      version: v0.1.2
       watch-jobs: bluebuild
       collect-artifacts: false
       subjects: ${{ needs.bluebuild.outputs.IMAGE_DIGEST }}

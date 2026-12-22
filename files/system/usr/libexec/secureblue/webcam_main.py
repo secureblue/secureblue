@@ -48,7 +48,7 @@ def print_status(disabled_by_file: bool) -> None:
     """Print the current file and runtime status"""
 
     webcam_currently_enabled = is_module_loaded("uvcvideo")
-    file_matches_sys = "still " if disabled_by_file == webcam_currently_enabled else ""
+    file_matches_sys = "still " if disabled_by_file != webcam_currently_enabled else ""
     cur_status = "enabled" if webcam_currently_enabled else "disabled"
     file_status = "disabled" if disabled_by_file else "enabled"
 

@@ -436,7 +436,9 @@ def audit_trivalent_drm(state):
             "$ run0 -i setsebool -P trivalent_drm off",
         ]
         recs = "\n".join(rec_lines)
-    yield Report(_("Ensuring Trivalent cannot execute the writable Widevine library"), status, recs=recs)
+    yield Report(
+        _("Ensuring Trivalent cannot execute the writable Widevine library"), status, recs=recs
+    )
 
 
 @audit

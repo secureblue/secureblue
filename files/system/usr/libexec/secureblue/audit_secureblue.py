@@ -416,9 +416,10 @@ def audit_trivalent_flatpak_exec(state):
         recs = "\n".join(rec_lines)
     yield Report(_("Ensuring Trivalent cannot execute flatpaks"), status, recs=recs)
 
+
 @audit
-def audit_trivalent_flatpak_exec(state):
-    """Ensure Trivalent cannot execute writable files (needed for Widevine)."""
+def audit_trivalent_drm(state):
+    """Ensure Trivalent cannot execute the writable DRM library."""
     if not state["image"].is_desktop():
         return
 
@@ -435,7 +436,7 @@ def audit_trivalent_flatpak_exec(state):
             "$ run0 -i setsebool -P trivalent_drm off",
         ]
         recs = "\n".join(rec_lines)
-    yield Report(_("Ensuring Trivalent cannot execute writable files"), status, recs=recs)
+    yield Report(_("Ensuring Trivalent cannot execute the writable DRM library"), status, recs=recs)
 
 
 @audit

@@ -77,6 +77,7 @@ CONFIG_FILE: Final[Path] = get_config_dir() / "secureblue/audit.toml"
 
 SKIP_IF_ROOT: Final[str] = "skip-if-root"
 SEBOOL_TRIVALENT_EXEC_FLATPAKS: Final[str] = "trivalent_exec_flatpaks"
+SEBOOL_TRIVALENT_DRM: Final[str] = "trivalent_drm"
 BAZAAR_APPID: Final[str] = "io.github.kolunmi.Bazaar"
 
 
@@ -414,6 +415,30 @@ def audit_trivalent_flatpak_exec(state):
         ]
         recs = "\n".join(rec_lines)
     yield Report(_("Ensuring Trivalent cannot execute flatpaks"), status, recs=recs)
+
+
+@audit
+def audit_trivalent_drm(state):
+    """Ensure Trivalent cannot execute the writable Widevine library."""
+    if not state["image"].is_desktop():
+        return
+
+    status = PASS
+    recs = None
+
+    trivalent_drm = SEBOOL_TRIVALENT_DRM in get_selinux_booleans(SEBOOL_TRIVALENT_DRM)
+
+    if trivalent_drm:
+        status = FAIL
+        rec_lines = [
+            _("Trivalent is permitted to execute the writable Widevine library."),
+            _("To disallow it (which breaks Protected Content playback), run:"),
+            "$ run0 -i setsebool -P trivalent_drm off",
+        ]
+        recs = "\n".join(rec_lines)
+    yield Report(
+        _("Ensuring Trivalent cannot execute the writable Widevine library"), status, recs=recs
+    )
 
 
 @audit

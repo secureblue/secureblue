@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.kde.kmtpd5
+Exec=/usr/bin/with-standard-malloc /usr/libexec/kf6/kiod6

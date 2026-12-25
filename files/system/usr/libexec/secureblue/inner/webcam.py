@@ -38,7 +38,7 @@ def main() -> int:
             os.remove(WEBCAM_MOD_FILE)
             result = subprocess.run(["/usr/bin/modprobe", "uvcvideo"], check=False)
             if result.returncode != 0:
-                print("Failed to load Webcam modules")
+                print("Failed to load webcam modules")
             print(
                 "Webcam has been enabled. If your webcam does not work yet, please reboot "
                 + "to load any additional hardware-specific modules."
@@ -46,7 +46,7 @@ def main() -> int:
             return 0
         case "off":
             with open(WEBCAM_MOD_FILE, "w", encoding="utf8") as fd:
-                fd.write("\n".join([f"install {kmod} /bin/false" for kmod in WEBCAM_KMODS]) + "\n")
+                fd.writelines(f"install {kmod} /bin/false\n" for kmod in WEBCAM_KMODS)
             os.chmod(WEBCAM_MOD_FILE, 0o644)
             print("Webcam has been disabled. Please reboot for the kernel modules to be unloaded.")
             return 0

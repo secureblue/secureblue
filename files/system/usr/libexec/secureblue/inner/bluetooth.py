@@ -26,14 +26,9 @@ def main() -> int:
     match mode:
         case "on":
             with open(BLUE_MOD_FILE, "w", encoding="utf8") as fd:
-                fd.write(
-                    "\n".join(
-                        [
-                            f"install {kmod} /sbin/modprobe --ignore-install {kmod}"
-                            for kmod in BLUE_KMODS
-                        ]
-                    )
-                    + "\n"
+                fd.writelines(
+                    f"install {kmod} /sbin/modprobe --ignore-install {kmod}\n"
+                    for kmod in BLUE_KMODS
                 )
             os.chmod(BLUE_MOD_FILE, 0o644)
             result = subprocess.run(["/usr/bin/modprobe", "-a", *BLUE_KMODS], check=False)

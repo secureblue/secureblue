@@ -71,5 +71,10 @@
             matchUpdateTypes: ["major"],
             dependencyDashboardApproval: true,
         },
+        {
+            matchDepNames: ["docker.io/library/fedora"],
+            groupName: "Fedora image",
+            minimumReleaseAgeBehaviour: "timestamp-optional",
+        },
     ],
 }

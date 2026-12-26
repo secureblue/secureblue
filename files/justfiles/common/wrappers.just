@@ -14,7 +14,7 @@
 @with-standard-malloc *args:
     exec /usr/bin/with-standard-malloc "$@"
 
-# Sets bluetooth kernel modules on/off (requires reboot)
+# Sets bluetooth kernel modules on/off (disabling requires reboot)
 [positional-arguments]
 @set-bluetooth-modules *args:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/bluetooth_main.py "$@"
@@ -24,7 +24,7 @@
 @set-cups *args:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/set_cups.py "$@"
 
-# Sets webcam kernel modules on/off (requires reboot)
+# Sets webcam kernel modules on/off (disabling requires reboot)
 [positional-arguments]
 @set-webcam-modules *args:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/webcam_main.py "$@"

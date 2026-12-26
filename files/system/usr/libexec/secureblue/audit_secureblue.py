@@ -46,7 +46,7 @@ from auditor import (
     global_audit,
 )
 from shared import anticheat, kargs_hardening
-from shared.bluetooth import BLUE_MOD_FILE, BLUE_MOD_TEXT
+from shared.bluetooth import BLUE_KMODS, BLUE_MOD_FILE
 from shared.ptrace import YAMA_DOC_URL, PtraceStatus, get_ptrace_status
 from shared.utils import (
     BootcBackend,
@@ -240,32 +240,32 @@ def audit_modprobe(state):  # noqa: C901
     status = PASS
     notes = []
     recs = []
-    bluetooth_enabled: bool | None = None
     permission_error = False
+    try:
+        with open(BLUE_MOD_FILE) as f:
+            modprobe_lines = f.readlines()
+        bluetooth_enabled = all(
+            f"install {mod} /sbin/modprobe --ignore-install {mod}\n" in modprobe_lines
+            for mod in BLUE_KMODS
+        )
+    except FileNotFoundError:
+        bluetooth_enabled = False
+    except PermissionError:
+        permission_error = True
+        bluetooth_enabled = False
     for mod in unwanted_modules:
-        if mod in ("bluetooth", "btusb"):
-            if bluetooth_enabled is None:
-                try:
-                    with open(BLUE_MOD_FILE) as f:
-                        content = f.read()
-                    bluetooth_enabled = content == BLUE_MOD_TEXT
-                except FileNotFoundError:
-                    bluetooth_enabled = False
-                except PermissionError:
-                    permission_error = True
-                    bluetooth_enabled = False
-            if bluetooth_enabled:
-                status = status.downgrade_to(WARN)
-                notes.append(
-                    Note(
-                        _(
-                            "The module {0} is blocked in {1}, "
-                            "but has been loaded due to Bluetooth support being enabled."
-                        ).format(mod, modprobe_dir),
-                        WARN,
-                    )
+        if mod in BLUE_KMODS and bluetooth_enabled:
+            status = status.downgrade_to(WARN)
+            notes.append(
+                Note(
+                    _(
+                        "The module {0} is blocked in {1}, "
+                        "but has been loaded due to Bluetooth support being enabled."
+                    ).format(mod, modprobe_dir),
+                    WARN,
                 )
-                continue
+            )
+            continue
         status = FAIL
         notes.append(
             Note(

@@ -566,20 +566,24 @@ def audit_usbguard():
 @audit
 def audit_chronyd():
     """Ensure chronyd is active."""
-    if command_succeeds("systemctl", "is-enabled", "--quiet", "chronyd"):
+    chronyd_service = "chronyd.service"
+    if SystemdService(chronyd_service).is_enabled():
         status = PASS
         note = None
         rec = None
-        if command_succeeds("systemctl", "is-failed", "--quiet", "chronyd"):
+        if not SystemdService(chronyd_service).is_active():
             status = status.downgrade_to(WARN)
-            note = Note(_("{0} is enabled but has failed to run.").format("chronyd"), WARN)
+            note = Note(
+                _("{0} is enabled but is inactive or has failed to run.").format(chronyd_service),
+                WARN,
+            )
     else:
         status = FAIL
-        note = Note(_("{0} is not enabled.").format("chronyd"), FAIL)
+        note = Note(_("{0} is not enabled.").format(chronyd_service), FAIL)
         rec_lines = [
             note.text,
             _("To start and enable it, run:"),
-            "$ systemctl enable --now chronyd",
+            f"$ systemctl enable --now {chronyd_service}",
         ]
         rec = "\n".join(rec_lines)
     yield Report(_("Ensuring chronyd is active"), status, notes=note, recs=rec)

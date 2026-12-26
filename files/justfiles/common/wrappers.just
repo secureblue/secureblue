@@ -47,16 +47,6 @@
 @create-admin *args:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/create_admin.py "$@"
 
-# Enable, disable, or check status of unconfined-domain user namespace creation.
-[positional-arguments]
-@set-unconfined-userns *args:
-    exec /usr/bin/python3 -Es /usr/libexec/secureblue/set_unconfined_userns.py "$@"
-
-# Enable, disable, or check status of container-domain user namespace creation.
-[positional-arguments]
-@set-container-userns *args:
-    exec /usr/bin/python3 -Es /usr/libexec/secureblue/set_container_userns.py "$@"
-
 # Toggle display of the user-motd in terminal
 @toggle-user-motd:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/toggle_user_motd.py

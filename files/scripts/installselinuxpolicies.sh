@@ -26,21 +26,18 @@ fi
 dnf install -y --setopt=install_weak_deps=False --setopt=localpkg_gpgcheck=True "${devel_rpm}"
 rm -f "${devel_rpm}"
 
-policy_modules=(flatpakfull stdmalloc)
+policy_modules=(flatpakfull)
 
 cil_policy_modules=(
     './selinux/flatpakfull/grant_systemd_flatpak_exec.cil'
     './selinux/ptrace/container-ptrace.cil'
+    './selinux/secureblue_constraints.cil'
     './selinux/sockets/secureblue_audit_sockets.cil'
     './selinux/sockets/secureblue_deny_alg_sockets.cil'
     './selinux/sockets/secureblue_deny_ipsec_sockets.cil'
     './selinux/sockets/secureblue_deny_obscure_sockets.cil'
     './selinux/sockets/secureblue_deny_packet_radio_sockets.cil'
     './selinux/sockets/secureblue_socket_utils.cil'
-    './selinux/user_namespace/harden_container_userns.cil'
-    './selinux/user_namespace/harden_userns.cil'
-    './selinux/user_namespace/userns_deny_unconfined_relabels.cil'
-    './selinux/user_namespace/trivalent_restricted_launch.cil'
 )
 
 for module in "${policy_modules[@]}"; do

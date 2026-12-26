@@ -83,11 +83,11 @@ def main() -> int:
         conditional_args = {
             "allowed_syscalls": ["finit_module"],
             "capabilities": ["CAP_SYS_MODULE"],
+            "remove_sandbox_arguments": ["--property=ProtectKernelModules"],
         }
     webcam_function = sandbox.SandboxedFunction(
         "webcam.py",
         read_write_paths=[WEBCAM_MOD_DIR],
-        remove_sandbox_arguments=["--property=ProtectKernelModules"],
         **conditional_args,
     )
     match mode:

@@ -1,0 +1,7 @@
+; SPDX-FileCopyrightText: Copyright 2026 The Secureblue Authors
+;
+; SPDX-License-Identifier: Apache-2.0 OR MIT
+
+; Remove this once https://github.com/fedora-selinux/selinux-policy/pull/3491 is merged
+(allow policykit_auth_t faillog_t (dir (getattr search open read write add_name)))
+(allow policykit_auth_t faillog_t (file (create getattr open read write lock setattr)))

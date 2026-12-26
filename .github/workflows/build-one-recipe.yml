@@ -290,6 +290,25 @@ jobs:
             echo "NOTICE: Verification failed. Please ensure your public key is correct."
             exit 1
           fi
+          sudo mkdir -p /etc/containers/registries.d
+          printf 'docker:\n  %s:\n    use-sigstore-attachments: true\n' "${BASE_IMAGE}" |
+            sudo tee /etc/containers/registries.d/base-image.yaml >/dev/null
+          jq --arg image_registry "${BASE_IMAGE}" \
+              --arg key "$(realpath "${UPSTREAM_PUBKEY}")" \
+              '.transports.docker |=
+              { $image_registry: [
+                  {
+                      "type": "sigstoreSigned",
+                      "keyPaths": [
+                          $key
+                      ],
+                      "signedIdentity": {
+                          "type": "matchRepository"
+                      }
+                  }
+              ] } + .' /etc/containers/policy.json \
+              >/tmp/policy.json
+          sudo cp /tmp/policy.json /etc/containers/policy.json
 
       - name: Create digestfile
         id: digestfile

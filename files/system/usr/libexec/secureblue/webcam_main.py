@@ -77,19 +77,21 @@ def main() -> int:
         return 1
 
     disabled_by_file = Path(WEBCAM_MOD_FILE).exists()
-    conditional_args = {}
+    webcam_function: sandbox.SandboxedFunction
     if mode == "on":
-        # allow to load kernel modules in-place
-        conditional_args = {
-            "allowed_syscalls": ["finit_module"],
-            "capabilities": ["CAP_SYS_MODULE"],
-            "remove_sandbox_arguments": ["--property=ProtectKernelModules"],
-        }
-    webcam_function = sandbox.SandboxedFunction(
-        "webcam.py",
-        read_write_paths=[WEBCAM_MOD_DIR],
-        **conditional_args,
-    )
+        webcam_function = sandbox.SandboxedFunction(
+            "webcam.py",
+            read_write_paths=[WEBCAM_MOD_DIR],
+            # allow to load kernel modules in-place
+            allowed_syscalls=["finit_module"],
+            capabilities=["CAP_SYS_MODULE"],
+            remove_sandbox_arguments=["--property=ProtectKernelModules"],
+        )
+    else:
+        webcam_function = sandbox.SandboxedFunction(
+            "webcam.py",
+            read_write_paths=[WEBCAM_MOD_DIR],
+        )
     match mode:
         case "on" | "off":
             target_state_enabled = mode == "on"

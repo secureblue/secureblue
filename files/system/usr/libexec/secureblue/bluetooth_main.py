@@ -74,19 +74,21 @@ def main() -> int:
         return 1
 
     enabled_by_file = Path(BLUE_MOD_FILE).exists()
-    conditional_args = {}
+    bluetooth_function: sandbox.SandboxedFunction
     if mode == "on":
-        # allow to load kernel modules in-place
-        conditional_args = {
-            "allowed_syscalls": ["finit_module"],
-            "capabilities": ["CAP_SYS_MODULE"],
-            "remove_sandbox_arguments": ["--property=ProtectKernelModules"],
-        }
-    bluetooth_function = sandbox.SandboxedFunction(
-        "bluetooth.py",
-        read_write_paths=[BLUE_MOD_DIR],
-        **conditional_args,
-    )
+        bluetooth_function = sandbox.SandboxedFunction(
+            "bluetooth.py",
+            read_write_paths=[BLUE_MOD_DIR],
+            # allow to load kernel modules in-place
+            allowed_syscalls=["finit_module"],
+            capabilities=["CAP_SYS_MODULE"],
+            remove_sandbox_arguments=["--property=ProtectKernelModules"],
+        )
+    else:
+        bluetooth_function = sandbox.SandboxedFunction(
+            "bluetooth.py",
+            read_write_paths=[BLUE_MOD_DIR],
+        )
     match mode:
         case "on" | "off":
             target_state_enabled = mode == "on"

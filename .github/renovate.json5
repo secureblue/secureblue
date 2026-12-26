@@ -41,11 +41,6 @@
             ],
             datasourceTemplate: "github-tags",
         },
-        {
-            matchDepNames: ["docker.io/library/fedora"],
-            groupName: "Fedora image",
-            minimumReleaseAgeBehaviour: "timestamp-optional",
-        },
     ],
     packageRules: [
         {
@@ -75,6 +70,11 @@
             matchManagers: ["pip_requirements"],
             matchUpdateTypes: ["major"],
             dependencyDashboardApproval: true,
+        },
+        {
+            matchDepNames: ["docker.io/library/fedora"],
+            groupName: "Fedora image",
+            minimumReleaseAgeBehaviour: "timestamp-optional",
         },
     ],
 }

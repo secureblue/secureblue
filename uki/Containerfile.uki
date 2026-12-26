@@ -30,7 +30,7 @@ RUN --mount=type=tmpfs,target=/run \
     <<EORUN
 set -euxo pipefail
 dnf install -y systemd-ukify sbsigntools jq
-dnf upgrade -y --refresh bootc
+dnf install -y --refresh bootc
 EORUN
 
 # Copy the kernel and the initramfs into the image to build the UKI.

@@ -9,9 +9,10 @@ The sandboxed bluetooth toggle function
 """
 
 import os
+import subprocess
 import sys
 
-from shared.bluetooth import BLUE_MOD_FILE, BLUE_MOD_TEXT
+from shared.bluetooth import BLUE_KMODS, BLUE_MOD_FILE
 from shared.utils import SystemdService
 
 
@@ -25,17 +26,25 @@ def main() -> int:
     match mode:
         case "on":
             with open(BLUE_MOD_FILE, "w", encoding="utf8") as fd:
-                fd.write(BLUE_MOD_TEXT)
+                fd.writelines(
+                    f"install {kmod} /sbin/modprobe --ignore-install {kmod}\n"
+                    for kmod in BLUE_KMODS
+                )
             os.chmod(BLUE_MOD_FILE, 0o644)
+            result = subprocess.run(["/usr/bin/modprobe", "-a", *BLUE_KMODS], check=False)
+            if result.returncode != 0:
+                print("Failed to load Bluetooth modules; they will be loaded on reboot.")
             bluetooth_service.unmask()
             bluetooth_service.enable_now()
-            print("Bluetooth has been enabled. Reboot for effect.")
+            print("Bluetooth has been enabled.")
             return 0
         case "off":
             os.remove(BLUE_MOD_FILE)
             bluetooth_service.disable_now()
             bluetooth_service.mask()
-            print("Bluetooth has been disabled. Reboot for effect.")
+            print(
+                "Bluetooth has been disabled. Please reboot for the kernel modules to be unloaded."
+            )
             return 0
         case _:
             print("Invalid inner script argument.")

@@ -299,9 +299,7 @@ jobs:
               { $image_registry: [
                   {
                       "type": "sigstoreSigned",
-                      "keyPaths": [
-                          $key
-                      ],
+                      "keyPath": $key,
                       "signedIdentity": {
                           "type": "matchRepository"
                       }

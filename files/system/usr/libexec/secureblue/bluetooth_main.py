@@ -22,7 +22,8 @@ from shared.utils import (
 BLUE_HELP: Final[str] = """
 This python script toggles if bluetooth is enabled by creating or deleting a modprobe file at
 "/etc/modprobe.d/99-bluetooth.conf" to disable or enable the kernel modules
-needed for Bluetooth. Note this change only takes affect upon reboot.
+needed for Bluetooth. Enabling takes effect immediately. Disabling stops the Bluetooth service
+immediately, and the kernel modules are unloaded on reboot
 
 usage:
 ujust set-bluetooth-modules

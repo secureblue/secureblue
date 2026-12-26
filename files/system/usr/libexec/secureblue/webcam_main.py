@@ -21,7 +21,9 @@ from shared.utils import (
 WEBCAM_HELP: Final[str] = """
 This python script toggles if webcam is enabled by creating or deleting a modprobe file at
 "/etc/modprobe.d/99-disable-webcam.conf" to disable or enable the kernel modules
-needed for webcam. Note this change only takes affect upon reboot.
+needed for webcam. Disabling requires a reboot for the kernel modules to be unloaded.
+Enabling takes effect immediately unless the webcam requires hardware-specific kernel modules
+to be loaded.
 
 usage:
 ujust set-webcam-modules

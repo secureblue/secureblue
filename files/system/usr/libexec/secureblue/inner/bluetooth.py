@@ -33,7 +33,7 @@ def main() -> int:
             os.chmod(BLUE_MOD_FILE, 0o644)
             result = subprocess.run(["/usr/bin/modprobe", "-a", *BLUE_KMODS], check=False)
             if result.returncode != 0:
-                print("Failed to load Bluetooth modules")
+                print("Failed to load Bluetooth modules, they will be loaded on reboot.")
             bluetooth_service.unmask()
             bluetooth_service.enable_now()
             print("Bluetooth has been enabled.")

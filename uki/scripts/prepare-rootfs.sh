@@ -10,7 +10,7 @@ set -euxo pipefail
 # We replace systemd-boot with a signed version at a later stage.
 dnf install -y fsverity-utils systemd-boot-unsigned efitools
 # bootc >1.16.0 needed.
-dnf upgrade -y --enablerepo=updates-testing --refresh bootc
+dnf upgrade -y --refresh bootc
 # TODO: Install sbctl from our own copr for use by advanced users, see
 # <https://github.com/secureblue/secureblue/issues/1917>.
 

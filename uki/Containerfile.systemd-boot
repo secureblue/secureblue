@@ -3,8 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0 AND CC0-1.0
 
-ARG RELEASE=overridden
-FROM quay.io/fedora/fedora-minimal:${RELEASE} as builder
+FROM docker.io/library/fedora:45@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c as builder
 
 RUN <<EORUN
 set -euxo pipefail

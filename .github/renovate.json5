@@ -41,6 +41,11 @@
             ],
             datasourceTemplate: "github-tags",
         },
+        {
+            matchDepNames: ["docker.io/library/fedora"],
+            groupName: "Fedora image",
+            minimumReleaseAgeBehaviour: "timestamp-optional",
+        },
     ],
     packageRules: [
         {

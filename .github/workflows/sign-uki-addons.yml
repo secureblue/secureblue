@@ -60,8 +60,6 @@ jobs:
           tags: "latest ${{ github.run_number }}"
           containerfiles: "uki/Containerfile.addons"
           oci: true
-          build-args: |
-            RELEASE=${{ env.FEDORA_RELEASE }}
           extra-args: |
             --secret=id=secureboot_key,src=/tmp/keys/key
             --secret=id=secureboot_crt,src=/tmp/keys/crt

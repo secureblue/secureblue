@@ -46,6 +46,7 @@ UNSTABLE_KARGS = [
     "gather_data_sampling=force",
     "mem_encrypt=on",
     "oops=panic",
+    "page_table_check=on",
 ]
 
 

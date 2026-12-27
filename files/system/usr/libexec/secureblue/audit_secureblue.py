@@ -54,12 +54,12 @@ from shared.utils import (
     SystemdService,
     command_stdout,
     command_succeeds,
+    current_image_ref,
     get_config_dir,
     get_selinux_booleans,
     is_module_loaded,
     is_using_vpn,
     loaded_kernel_modules,
-    ostree_booted_image_ref,
     parse_config,
     parse_kernel_cmdline,
     print_err,
@@ -201,20 +201,17 @@ def audit_signed_image(state):
         # audit_container_policy() which is also used by bootc.
         return
 
-    image_ref = ostree_booted_image_ref()
-    if image_ref.startswith("ostree-image-signed:"):
+    image_ref = current_image_ref()
+    if image_ref.signed:
         status = PASS
         rec = None
     else:
         status = FAIL
-        image_ref_no_prefix = image_ref.removeprefix("ostree-unverified-registry:")
-        image_ref_no_prefix = image_ref_no_prefix.removeprefix("docker://")
-        signed_image_ref = f"ostree-image-signed:docker://{image_ref_no_prefix}"
         rec = "\n".join(
             [
                 _("The current image is not signed."),
                 _("To rebase to a signed image, run the following command:"),
-                f"$ rpm-ostree rebase {signed_image_ref}",
+                f"$ rpm-ostree rebase ostree-image-signed:docker://{image_ref.with_tag()}",
             ]
         )
     yield Report(_("Ensuring a signed image is in use"), status, recs=rec)

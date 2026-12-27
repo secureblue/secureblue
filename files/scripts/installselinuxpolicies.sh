@@ -37,6 +37,7 @@ cil_policy_modules=(
     './selinux/sockets/secureblue_deny_obscure_sockets.cil'
     './selinux/sockets/secureblue_deny_packet_radio_sockets.cil'
     './selinux/sockets/secureblue_socket_utils.cil'
+    './selinux/upstream/temp_fix_polkit_faillock.cil'
     './selinux/user_namespace/harden_container_userns.cil'
     './selinux/user_namespace/harden_userns.cil'
     './selinux/user_namespace/userns_deny_unconfined_relabels.cil'

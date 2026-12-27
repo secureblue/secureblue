@@ -62,8 +62,6 @@ jobs:
           tags: "latest ${{ env.FEDORA_RELEASE }}"
           containerfiles: "uki/Containerfile.systemd-boot"
           oci: true
-          build-args: |
-            RELEASE=${{ env.FEDORA_RELEASE }}
           extra-args: |
             --secret=id=secureboot_key,src=/tmp/keys/key
             --secret=id=secureboot_crt,src=/tmp/keys/crt

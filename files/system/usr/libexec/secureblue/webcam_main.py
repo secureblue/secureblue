@@ -21,7 +21,9 @@ from shared.utils import (
 WEBCAM_HELP: Final[str] = """
 This python script toggles if webcam is enabled by creating or deleting a modprobe file at
 "/etc/modprobe.d/99-disable-webcam.conf" to disable or enable the kernel modules
-needed for webcam. Note this change only takes affect upon reboot.
+needed for webcam. Disabling requires a reboot for the kernel modules to be unloaded.
+Enabling takes effect immediately unless the webcam requires hardware-specific kernel modules
+to be loaded.
 
 usage:
 ujust set-webcam-modules
@@ -48,7 +50,7 @@ def print_status(disabled_by_file: bool) -> None:
     """Print the current file and runtime status"""
 
     webcam_currently_enabled = is_module_loaded("uvcvideo")
-    file_matches_sys = "still " if disabled_by_file == webcam_currently_enabled else ""
+    file_matches_sys = "still " if disabled_by_file != webcam_currently_enabled else ""
     cur_status = "enabled" if webcam_currently_enabled else "disabled"
     file_status = "disabled" if disabled_by_file else "enabled"
 
@@ -75,7 +77,21 @@ def main() -> int:
         return 1
 
     disabled_by_file = Path(WEBCAM_MOD_FILE).exists()
-    webcam_function = sandbox.SandboxedFunction("webcam.py", read_write_paths=[WEBCAM_MOD_DIR])
+    webcam_function: sandbox.SandboxedFunction
+    if mode == "on":
+        webcam_function = sandbox.SandboxedFunction(
+            "webcam.py",
+            read_write_paths=[WEBCAM_MOD_DIR],
+            # allow to load kernel modules in-place
+            allowed_syscalls=["finit_module"],
+            capabilities=["CAP_SYS_MODULE"],
+            remove_sandbox_arguments=["--property=ProtectKernelModules"],
+        )
+    else:
+        webcam_function = sandbox.SandboxedFunction(
+            "webcam.py",
+            read_write_paths=[WEBCAM_MOD_DIR],
+        )
     match mode:
         case "on" | "off":
             target_state_enabled = mode == "on"

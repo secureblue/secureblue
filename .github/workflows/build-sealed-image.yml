@@ -344,7 +344,6 @@ jobs:
           build-args: |
             BASE=${{ inputs.image }}-base:${{ inputs.base_tag }}-uki
             KERNEL=${{ inputs.image }}-kernel:${{ inputs.base_tag }}-uki
-            RELEASE=${{ env.IMAGE_VERSION }}
           extra-args: |
             --security-opt=label=disable
             --volume /home/runner/work/${{ github.event.repository.name }}/${{ github.event.repository.name }}:/run/src

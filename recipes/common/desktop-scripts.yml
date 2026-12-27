@@ -11,3 +11,4 @@ scripts:
   - install-dangerzone.sh
   - setplymouththemetext.sh
   - setfirewalldefaultzone.sh
+  - rpmostree-require-auth.sh

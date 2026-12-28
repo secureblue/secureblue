@@ -39,6 +39,7 @@ install:
     - google-noto-fonts-all
 
     # Virtualization packages
+    - crun-krun
     - qemu-kvm
     - virt-manager
     - virt-viewer

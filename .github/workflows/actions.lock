@@ -93,6 +93,10 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'aquasecurity/trivy-action@v0.36.0'
         - 'github/codeql-action@v4.39.7'
+    '.github/workflows/update-mirrors.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/create-github-app-token@v3.4.0'
+        - 'peter-evans/create-pull-request@v8.1.4'
     '.github/workflows/update-modules.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'

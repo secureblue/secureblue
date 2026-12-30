@@ -13,8 +13,9 @@ echo 'Then, select "Enroll MOK", and input "secureblue" as the password.'
 echo "Rebasing to securecore (secureblue CoreOS image)..."
 sudo rpm-ostree rebase ostree-image-signed:docker://ghcr.io/secureblue/securecore-"${1}"
 
-sed -i -e '/\/opt\/install_secureblue.sh/d' "${HOME}/.bash_profile"
-sudo rm -f /opt/install_secureblue.sh \
+sed -i -e '/\/opt\/install-securecore.sh/d' "${HOME}/.bash_profile"
+sudo rm -f /opt/install-securecore.sh \
+    /root/akmods-secureblue.der \
     /etc/pki/containers/secureblue-2025.pub \
     /etc/containers/policy.json \
     /etc/containers/registries.d/secureblue.yaml \

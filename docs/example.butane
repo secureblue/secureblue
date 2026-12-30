@@ -76,5 +76,8 @@ storage:
     - path: /var/home/core/.bash_profile
       overwrite: false
       append:
+        # If you want Nvidia support, replace 'securecore-main-hardened' below with
+        # the name of the image you want. See here for a list of securecore images:
+        # https://secureblue.dev/images#coreos
       - inline: |
           /opt/install-securecore.sh main-hardened:latest

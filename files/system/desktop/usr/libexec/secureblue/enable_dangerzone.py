@@ -5,24 +5,17 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """
-Install Dangerzone (sandboxed PDF sanitizer): https://dangerzone.rocks/
+Toggle settings needed for Dangerzone (sandboxed PDF sanitizer): https://dangerzone.rocks/
 """
 
 import subprocess
 import sys
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from files.system.usr.libexec.secureblue.shared.utils import ask_yes_no, print_wrapped
+    from files.system.usr.libexec.secureblue.shared import ptrace, utils
 else:
-    from shared.utils import ask_yes_no, print_wrapped
-
-WARNING_MESSAGE: Final[str] = """
-Warning: Dangerzone (https://dangerzone.rocks/) requires enabling both container-domain
-user namespace creation and container-domain ptrace. This is a security tradeoff, as
-other programs on your system will also be able to use container tools such as podman
-and to use ptrace to inspect child processes in containers.
-"""
+    from shared import ptrace, utils
 
 
 def main() -> int:
@@ -39,14 +32,23 @@ def main() -> int:
         print("Dangerzone is not installed on this system. Unable to enable Dangerzone.")
         return 1
 
-    print_wrapped(WARNING_MESSAGE)
-    if not ask_yes_no("Continue to enable Dangerzone?"):
+    match ptrace.get_ptrace_status():
+        case ptrace.PtraceStatus.CONTAINER_ONLY | ptrace.PtraceStatus.RESTRICTED:
+            print("ptrace support is already enabled for Dangerzone.")
+            return 0
+        case ptrace.PtraceStatus.UNRESTRICTED:
+            print("ptrace support is already enabled for Dangerzone.")
+            print("WARNING: ptrace is enabled and *unrestricted*! (ptrace_scope = 0)")
+            return 0
+        case _:
+            pass
+
+    print("Dangerzone requires container-domain ptrace support.")
+    if not utils.ask_yes_no("Continue to enable Dangerzone?"):
         print("Canceling.")
         return 0
 
     try:
-        print("Enabling container-domain user namespace creation...")
-        subprocess.run(["/usr/bin/ujust", "set-container-userns", "on"], check=True)
         print("Ensuring ptrace is allowed in containers...")
         subprocess.run(["/usr/bin/ujust", "set-ptrace", "container"], check=True)
     except subprocess.CalledProcessError:

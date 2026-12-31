@@ -26,7 +26,7 @@ modules:
         - plasma-discover-libs
         - fedora-workstation-repositories
         - fedora-third-party
-        # require unconfined userns
+        # Depends on embedded web browser in system settings
         - kaccounts-providers
         - kio-gdrive
   - type: dnf

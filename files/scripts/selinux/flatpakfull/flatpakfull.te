@@ -41,10 +41,6 @@ gen_require(`
 
 allow flatpak_t { bin_t user_home_t usr_t }:file { entrypoint lock mmap_exec_file_perms };
 
-# run bubblewrap as flatpak_bubblewrap_t
-bubblewrap_role(flatpak, flatpak_t, unconfined_r)
-bubblewrap_nnp_domtrans(flatpak, flatpak_t)
-
 flatpak_run(unconfined_t, unconfined_r)
 
 optional_policy(`
@@ -61,9 +57,5 @@ optional_policy(`
 	tunable_policy(`trivalent_exec_flatpaks', `
 		flatpak_domtrans(unconfined_trivalent_t)
 		allow unconfined_trivalent_t flatpak_t:process2 { nnp_transition nosuid_transition };
-		read_files_pattern(unconfined_trivalent_t, flatpak_bubblewrap_t, flatpak_bubblewrap_t)
-		allow flatpak_bubblewrap_t unconfined_trivalent_t:fifo_file { rw_inherited_fifo_file_perms };
-		# Allow only ioctls to get terminal attributes (TCGETS, TCGETS2)
-		allowxperm flatpak_bubblewrap_t unconfined_trivalent_t:fifo_file ioctl { 0x5401 0x542a };
 	')
 ')

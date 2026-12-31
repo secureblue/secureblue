@@ -6,6 +6,7 @@
 Various utility functions used in secureblue scripts.
 """
 
+import dataclasses
 import enum
 import json
 import os
@@ -15,10 +16,9 @@ import subprocess
 import sys
 import textwrap
 import time
-from dataclasses import dataclass
 from functools import partialmethod
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Self, assert_never
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
@@ -119,15 +119,75 @@ class Image(enum.Enum):
         return not self.is_server()
 
 
-def ostree_booted_image_ref() -> str:
-    """Get the image reference of the booted deployment."""
-    if BootcBackend.from_running() != BootcBackend.OSTREE:
-        raise RuntimeError("Cannot get booted OSTree image on a composefs bootc system.")
-    ostree_status = command_stdout("/usr/bin/rpm-ostree", "status", "--json")
-    image_ref = json.loads(ostree_status)["deployments"][0]["container-image-reference"]
-    if not isinstance(image_ref, str):
-        raise ValueError("container-image-reference should be a JSON string")
-    return image_ref
+@dataclasses.dataclass(frozen=True)
+class BootcImageRef:
+    """Bootc OCI image reference data"""
+
+    uri: str
+    tag: str | None
+    digest: str | None
+    signed: bool
+    staged: bool
+
+    def with_tag(self) -> str:
+        if self.tag is None:
+            raise ValueError("Image reference has no tag")
+        return f"{self.uri}:{self.tag}"
+
+    def with_digest(self) -> str:
+        if self.digest is None:
+            raise ValueError("Image reference has no digest")
+        return f"{self.uri}@{self.digest}"
+
+    def with_tag_and_digest(self) -> str:
+        if self.tag is None:
+            raise ValueError("Image reference has no tag")
+        if self.digest is None:
+            raise ValueError("Image reference has no digest")
+        return f"{self.uri}:{self.tag}@{self.digest}"
+
+    def replace(self, **kwargs: Any) -> Self:
+        return dataclasses.replace(self, **kwargs)
+
+
+def current_image_ref() -> BootcImageRef:
+    """
+    Get the image reference of the current latest deployment. This is the
+    staged deployment if an update is staged, or the booted deployment
+    otherwise.
+    """
+    match BootcBackend.from_running():
+        case BootcBackend.COMPOSEFS:
+            with open("/run/bootc/status.json", "rb") as f:
+                bootc_status = json.load(f)
+                try:
+                    image_data = bootc_status["status"]["staged"]["image"]
+                    is_staged = True
+                except KeyError:
+                    image_data = bootc_status["status"]["booted"]["image"]
+                    is_staged = False
+                image_ref = image_data["image"]["image"]
+                if not isinstance(image_ref, str):
+                    raise ValueError("Container image reference should be a JSON string")
+                digest = image_data["imageDigest"]
+                is_signed = image_data["image"].get("signature") == "containerPolicy"
+        case BootcBackend.OSTREE:
+            ostree_status = command_stdout("/usr/bin/rpm-ostree", "status", "--json")
+            image_data = json.loads(ostree_status)["deployments"][0]
+            image_ref = image_data["container-image-reference"]
+            if not isinstance(image_ref, str):
+                raise ValueError("Container image reference should be a JSON string")
+            prefix, _, image_ref = image_ref.partition(":")
+            is_signed = prefix == "ostree-image-signed"
+            image_ref = image_ref.removeprefix("docker://")
+            digest = image_data["container-image-reference-digest"]
+            is_staged = image_data["staged"]
+        case _ as unreachable:
+            assert_never(unreachable)
+    uri, _, tag = image_ref.rpartition(":")
+    return BootcImageRef(
+        uri=uri, tag=tag or None, digest=digest, signed=is_signed, staged=is_staged
+    )
 
 
 def print_wrapped(text: str, *, width: int = 70) -> None:
@@ -350,7 +410,7 @@ def set_selinux_booleans(sebools: dict[str, bool], *, permanent: bool = True) ->
     subprocess.run(args, check=True)
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class SystemdService:
     """
     A systemd service.

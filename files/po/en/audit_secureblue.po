@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 02:59+0000\n"
-"PO-Revision-Date: 2026-12-21 02:59+0000\n"
+"POT-Creation-Date: 2026-12-28 03:46+0000\n"
+"PO-Revision-Date: 2026-12-28 03:46+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: en_US\n"
@@ -16,102 +16,125 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:95
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:98
 msgid "32-bit support"
 msgstr "32-bit support"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:96
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:99
 msgid "force-disable SMT"
 msgstr "force-disable SMT"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:97
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:100
 msgid "unstable"
 msgstr "unstable"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:106
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:109
 #, python-brace-format
 msgid "Missing kernel argument: {0}"
 msgstr "Missing kernel argument: {0}"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:108
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:111
 #, python-brace-format
 msgid "Missing kernel argument ({0}): {1}"
 msgstr "Missing kernel argument ({0}): {1}"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:112
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:115
 msgid "To set hardened kernel arguments, run:"
 msgstr "To set hardened kernel arguments, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:114
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:117
 msgid "Checking for hardened kernel arguments"
 msgstr "Checking for hardened kernel arguments"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:140
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:152
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:145
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:160
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:180
 #, python-brace-format
 msgid "{0} should be {1}, but is actually {2}."
 msgstr "{0} should be {1}, but is actually {2}."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:141
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:148
 #, python-brace-format
 msgid "This is likely due to a kernel fault, as documented in `{0}`."
 msgstr "This is likely due to a kernel fault, as documented in `{0}`."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:161
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:163
+msgid "This is to support Bluetooth functionality."
+msgstr "This is to support Bluetooth functionality."
+
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:189
 msgid "Unable to read some sysctl settings. Run as root for full info."
 msgstr "Unable to read some sysctl settings. Run as root for full info."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:163
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:191
 msgid "Ensuring no sysctl overrides"
 msgstr "Ensuring no sysctl overrides"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:187
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:215
 msgid "The current image is not signed."
 msgstr "The current image is not signed."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:188
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:216
 msgid "To rebase to a signed image, run the following command:"
 msgstr "To rebase to a signed image, run the following command:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:192
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:220
 msgid "Ensuring a signed image is in use"
 msgstr "Ensuring a signed image is in use"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:218
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:262
+#, python-brace-format
+msgid ""
+"The module {0} is blocked in {1}, but has been loaded due to Bluetooth "
+"support being enabled."
+msgstr ""
+"The module {0} is blocked in {1}, but has been loaded due to Bluetooth "
+"support being enabled."
+
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:272
 #, python-brace-format
 msgid "The module {0} is blocked in {1}, but has been loaded anyway."
 msgstr "The module {0} is blocked in {1}, but has been loaded anyway."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:225
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:280
+msgid "To disable Bluetooth support, run:"
+msgstr "To disable Bluetooth support, run:"
+
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:286
+#, python-brace-format
+msgid "Unable to read Bluetooth override file at {0}."
+msgstr "Unable to read Bluetooth override file at {0}."
+
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:289
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:115
 msgid "Ensuring no modprobe overrides"
 msgstr "Ensuring no modprobe overrides"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:240
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:304
 #, python-brace-format
 msgid "Container policy has a system-wide override at {0}."
 msgstr "Container policy has a system-wide override at {0}."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:245
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:256
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:309
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:320
 msgid "To restore the default container policy, run:"
 msgstr "To restore the default container policy, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:251
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:315
 #, python-brace-format
 msgid "Container policy has a local override at {0}."
 msgstr "Container policy has a local override at {0}."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:263
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:327
 msgid "The default container policy is insecure."
 msgstr "The default container policy is insecure."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:272
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:336
 #, python-brace-format
 msgid "The default container policy for transport '{0}' is insecure."
 msgstr "The default container policy for transport '{0}' is insecure."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:288
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:352
 #, python-brace-format
 msgid ""
 "Signature validation is disabled for containers at the following scopes:\n"
@@ -120,113 +143,125 @@ msgstr ""
 "Signature validation is disabled for containers at the following scopes:\n"
 "{0}"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:294
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:358
 msgid "Analyzing container policy"
 msgstr "Analyzing container policy"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:306
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:370
 msgid "Unconfined domain user namespace creation is permitted."
 msgstr "Unconfined domain user namespace creation is permitted."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:307
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:325
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:371
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:389
 msgid "To disallow it, run:"
 msgstr "To disallow it, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:311
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:375
 msgid "Ensuring unconfined user namespace creation disallowed"
 msgstr "Ensuring unconfined user namespace creation disallowed"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:324
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:388
 msgid "Container domain user namespace creation is permitted."
 msgstr "Container domain user namespace creation is permitted."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:329
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:393
 msgid "Ensuring container user namespace creation disallowed"
 msgstr "Ensuring container user namespace creation disallowed"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:348
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:412
 msgid ""
 "Trivalent is permitted to execute flatpaks (a confinement escape vector)."
 msgstr ""
 "Trivalent is permitted to execute flatpaks (a confinement escape vector)."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:349
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:413
 msgid "To disallow it (which breaks flatpak exec and integration), run:"
 msgstr "To disallow it (which breaks flatpak exec and integration), run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:353
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:417
 msgid "Ensuring Trivalent cannot execute flatpaks"
 msgstr "Ensuring Trivalent cannot execute flatpaks"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:367
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:434
+msgid "Trivalent is permitted to execute the writable Widevine library."
+msgstr "Trivalent is permitted to execute the writable Widevine library."
+
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:435
+msgid "To disallow it (which breaks Protected Content playback), run:"
+msgstr "To disallow it (which breaks Protected Content playback), run:"
+
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:440
+msgid "Ensuring Trivalent cannot execute the writable Widevine library"
+msgstr "Ensuring Trivalent cannot execute the writable Widevine library"
+
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:455
 #, python-brace-format
 msgid "The kernel tunable {0} has been reduced to support anticheat."
 msgstr "The kernel tunable {0} has been reduced to support anticheat."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:374
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:462
 msgid "To disable anticheat support, run:"
 msgstr "To disable anticheat support, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:379
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:467
 msgid "Checking for anticheat-related security degradations"
 msgstr "Checking for anticheat-related security degradations"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:391
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:479
 msgid "To disable anticheat support and forbid ptrace, run:"
 msgstr "To disable anticheat support and forbid ptrace, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:395
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:483
 msgid "To forbid ptrace, run:"
 msgstr "To forbid ptrace, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:403
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:491
 #, python-brace-format
 msgid "ptrace is allowed and **unrestricted** ({0})!"
 msgstr "ptrace is allowed and **unrestricted** ({0})!"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:409
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:422
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:435
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:497
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:510
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:523
 msgid "For more info on what this means, see:"
 msgstr "For more info on what this means, see:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:411
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:499
 msgid "Check the configuration in /etc/sysctl.d to fix this."
 msgstr "Check the configuration in /etc/sysctl.d to fix this."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:416
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:504
 #, python-brace-format
 msgid "ptrace is allowed, but restricted to child processes ({0})."
 msgstr "ptrace is allowed, but restricted to child processes ({0})."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:429
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:517
 #, python-brace-format
 msgid "ptrace access is restricted to administrative users ({0})."
 msgstr "ptrace access is restricted to administrative users ({0})."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:442
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:530
 #, python-brace-format
 msgid "ptrace on child processes ({0}) is allowed inside containers."
 msgstr "ptrace on child processes ({0}) is allowed inside containers."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:450
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:538
 msgid "Ensuring ptrace is forbidden"
 msgstr "Ensuring ptrace is forbidden"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:462
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:550
 msgid "USBGuard is enabled but has failed to run."
 msgstr "USBGuard is enabled but has failed to run."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:465
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:553
 msgid "USBGuard is not enabled."
 msgstr "USBGuard is not enabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:468
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:556
 msgid "To set up USBGuard, run:"
 msgstr "To set up USBGuard, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:471
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:559
 msgid ""
 "Caution: if you have already set up USBGuard, this will overwrite the "
 "existing policy."
@@ -234,190 +269,190 @@ msgstr ""
 "Caution: if you have already set up USBGuard, this will overwrite the "
 "existing policy."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:475
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:563
 msgid "Ensuring USBGuard is active"
 msgstr "Ensuring USBGuard is active"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:487
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:575
 #, python-brace-format
 msgid "{0} is enabled but has failed to run."
 msgstr "{0} is enabled but has failed to run."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:490
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:762
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:578
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:850
 #, python-brace-format
 msgid "{0} is not enabled."
 msgstr "{0} is not enabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:493
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:581
 msgid "To start and enable it, run:"
 msgstr "To start and enable it, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:497
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:585
 msgid "Ensuring chronyd is active"
 msgstr "Ensuring chronyd is active"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:528
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:616
 msgid "DNS over HTTPS in Trivalent is disabled."
 msgstr "DNS over HTTPS in Trivalent is disabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:532
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:620
 msgid "Consider using DNS over HTTPS in Trivalent to hide queries."
 msgstr "Consider using DNS over HTTPS in Trivalent to hide queries."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:533
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:548
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:621
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:636
 msgid "However, if you use a VPN, this may cause DNS leaks."
 msgstr "However, if you use a VPN, this may cause DNS leaks."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:534
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:549
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:574
 #: files/system/usr/libexec/secureblue/audit_secureblue.py:622
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:649
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:699
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:729
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:637
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:662
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:710
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:737
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:787
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:817
 msgid "To enable it, run:"
 msgstr "To enable it, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:543
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:631
 msgid "Secure global DNS is not configured."
 msgstr "Secure global DNS is not configured."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:547
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:635
 msgid "Consider using secure global DNS."
 msgstr "Consider using secure global DNS."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:556
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:644
 msgid "The secure DNS resolver is not in use, possibly for a VPN."
 msgstr "The secure DNS resolver is not in use, possibly for a VPN."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:560
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:648
 msgid "To view or reset your current DNS configuration, run:"
 msgstr "To view or reset your current DNS configuration, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:569
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:657
 msgid "Local DNSSEC validation is disabled."
 msgstr "Local DNSSEC validation is disabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:573
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:661
 msgid "You should enable local DNSSEC validation to prevent DNS hijacking."
 msgstr "You should enable local DNSSEC validation to prevent DNS hijacking."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:582
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:670
 msgid "Using a VPN alongside Unbound without Global DNS may cause DNS leaks."
 msgstr "Using a VPN alongside Unbound without Global DNS may cause DNS leaks."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:587
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:675
 msgid "If you use a VPN, switch your DNS resolver to systemd-resolved:"
 msgstr "If you use a VPN, switch your DNS resolver to systemd-resolved:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:597
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:685
 msgid "Ensuring system DNS resolution is secure"
 msgstr "Ensuring system DNS resolution is secure"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:613
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1297
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:701
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1385
 #, python-brace-format
 msgid "Unable to read file {0}."
 msgstr "Unable to read file {0}."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:621
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:709
 msgid "MAC randomization is not enabled."
 msgstr "MAC randomization is not enabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:628
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:716
 msgid "Ensuring MAC randomization is enabled"
 msgstr "Ensuring MAC randomization is enabled"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:645
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:696
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:733
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:784
 #, python-brace-format
 msgid "{0} is disabled."
 msgstr "{0} is disabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:655
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:705
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:737
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:765
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:743
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:793
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:825
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:853
 #, python-brace-format
 msgid "{0} has failed to run."
 msgstr "{0} has failed to run."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:660
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:685
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:748
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:773
 msgid "Ensuring automatic system updates are enabled"
 msgstr "Ensuring automatic system updates are enabled"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:676
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:764
 msgid "Automatic system updates are disabled in /etc/rpm-ostreed.conf"
 msgstr "Automatic system updates are disabled in /etc/rpm-ostreed.conf"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:680
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1187
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1214
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1219
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1236
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1250
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:768
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1275
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1302
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1307
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1324
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1338
 msgid "To fix this, run:"
 msgstr "To fix this, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:708
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:796
 #, python-brace-format
 msgid "Ensuring {0} is enabled"
 msgstr "Ensuring {0} is enabled"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:726
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:814
 #, python-brace-format
 msgid "{0} is not enabled globally."
 msgstr "{0} is not enabled globally."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:740
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:828
 #, python-brace-format
 msgid "Ensuring {0} is enabled globally"
 msgstr "Ensuring {0} is enabled globally"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:770
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:858
 msgid "Automatic updates for Homebrew are not enabled."
 msgstr "Automatic updates for Homebrew are not enabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:771
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:859
 msgid "To enable them, run:"
 msgstr "To enable them, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:777
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:865
 msgid "Ensuring automatic Homebrew updates are enabled"
 msgstr "Ensuring automatic Homebrew updates are enabled"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:792
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:880
 msgid "The current user is in the wheel group."
 msgstr "The current user is in the wheel group."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:793
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:881
 msgid "To set up a separate wheel account, run:"
 msgstr "To set up a separate wheel account, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:801
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:889
 msgid "Ensuring user is not a member of the wheel group"
 msgstr "Ensuring user is not a member of the wheel group"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:808
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:896
 msgid "This group allows the user to read system and kernel logs."
 msgstr "This group allows the user to read system and kernel logs."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:809
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:897
 msgid "This might make it easier to exploit kernel vulnerabilities."
 msgstr "This might make it easier to exploit kernel vulnerabilities."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:812
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:900
 msgid "This group allows the user to modify the Homebrew installation."
 msgstr "This group allows the user to modify the Homebrew installation."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:815
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:903
 msgid "This group allows the user to read and inject input events."
 msgstr "This group allows the user to read and inject input events."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:817
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:905
 msgid ""
 "This includes reading passwords typed anywhere, including admin passwords "
 "into polkit prompts."
@@ -425,27 +460,27 @@ msgstr ""
 "This includes reading passwords typed anywhere, including admin passwords "
 "into polkit prompts."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:832
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:843
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:920
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:931
 #, python-brace-format
 msgid "The current user is in the group '{0}'."
 msgstr "The current user is in the group '{0}'."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:836
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:924
 msgid "This allows privilege escalation to root."
 msgstr "This allows privilege escalation to root."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:837
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:848
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:925
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:936
 msgid "To remove the user from this group, run:"
 msgstr "To remove the user from this group, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:854
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:942
 #, python-brace-format
 msgid "The current user is in the unrecognized group '{0}'."
 msgstr "The current user is in the unrecognized group '{0}'."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:859
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:947
 msgid ""
 "Group memberships can grant additional privileges and may pose security "
 "risks."
@@ -453,168 +488,168 @@ msgstr ""
 "Group memberships can grant additional privileges and may pose security "
 "risks."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:860
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:948
 msgid "You may want to consider removing the user from this group:"
 msgstr "You may want to consider removing the user from this group:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:865
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:953
 msgid "Checking if user is in groups with security implications"
 msgstr "Checking if user is in groups with security implications"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:878
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:913
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:966
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1001
 msgid "GNOME"
 msgstr "GNOME"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:881
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:929
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:969
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1017
 msgid "KDE Plasma"
 msgstr "KDE Plasma"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:884
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:938
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:972
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1026
 msgid "Sway"
 msgstr "Sway"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:887
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:942
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:975
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1030
 msgid "COSMIC"
 msgstr "COSMIC"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:897
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:985
 #, python-brace-format
 msgid "Xwayland is enabled for {0}."
 msgstr "Xwayland is enabled for {0}."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:898
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1059
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1292
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:986
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1147
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1380
 msgid "To disable it, run:"
 msgstr "To disable it, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:902
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:990
 #, python-brace-format
 msgid "Ensuring {0} is disabled for {1}"
 msgstr "Ensuring {0} is disabled for {1}"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:944
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1032
 msgid "COSMIC Files doesn't yet support disabling thumbnails."
 msgstr "COSMIC Files doesn't yet support disabling thumbnails."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:946
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:963
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1034
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1051
 #, python-brace-format
 msgid "Ensuring thumbnailing is disabled for {0}"
 msgstr "Ensuring thumbnailing is disabled for {0}"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:958
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1046
 #, python-brace-format
 msgid "Thumbnailing is enabled for {0}."
 msgstr "Thumbnailing is enabled for {0}."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:959
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1047
 msgid "To disable it, consult the following FAQ:"
 msgstr "To disable it, consult the following FAQ:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:985
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1073
 msgid "GNOME user extensions are enabled."
 msgstr "GNOME user extensions are enabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:986
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1074
 msgid "To disable this, run:"
 msgstr "To disable this, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:990
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1078
 msgid "Ensuring GNOME user extensions are disabled"
 msgstr "Ensuring GNOME user extensions are disabled"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1002
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1090
 msgid "SELinux is in Permissive mode."
 msgstr "SELinux is in Permissive mode."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1003
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1091
 msgid "To set it to Enforcing mode, run:"
 msgstr "To set it to Enforcing mode, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1007
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1095
 msgid "Ensuring SELinux is in Enforcing mode"
 msgstr "Ensuring SELinux is in Enforcing mode"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1020
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1029
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1108
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1117
 #, python-brace-format
 msgid "The file {0} has been modified."
 msgstr "The file {0} has been modified."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1023
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1111
 #, python-brace-format
 msgid "The file {0} has been deleted."
 msgstr "The file {0} has been deleted."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1026
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1114
 #, python-brace-format
 msgid "The file {0} cannot be read."
 msgstr "The file {0} cannot be read."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1030
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1118
 msgid "To reset it, run:"
 msgstr "To reset it, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1034
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1122
 msgid "Ensuring no environment file overrides"
 msgstr "Ensuring no environment file overrides"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1051
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1139
 #, python-brace-format
 msgid "The file {0} was not found or inaccessible."
 msgstr "The file {0} was not found or inaccessible."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1058
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1146
 msgid "KDE GNHS is enabled."
 msgstr "KDE GNHS is enabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1065
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1153
 msgid "Ensuring KDE GHNS is disabled"
 msgstr "Ensuring KDE GHNS is disabled"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1077
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1165
 #, python-brace-format
 msgid "{0} could not be read: {1}"
 msgstr "{0} could not be read: {1}"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1085
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1173
 #, python-brace-format
 msgid "hardened_malloc is enabled, but {0} has been modified."
 msgstr "hardened_malloc is enabled, but {0} has been modified."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1091
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1096
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1179
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1184
 #, python-brace-format
 msgid "The '{0}' variant of hardened_malloc is enabled."
 msgstr "The '{0}' variant of hardened_malloc is enabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1099
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1187
 msgid "hardened_malloc is not enabled."
 msgstr "hardened_malloc is not enabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1103
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1191
 #, python-brace-format
 msgid "The file {0} has been modified or deleted."
 msgstr "The file {0} has been modified or deleted."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1104
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1192
 msgid "To reset it and enable hardened_malloc, run:"
 msgstr "To reset it and enable hardened_malloc, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1112
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1200
 msgid "Ensuring hardened_malloc is set to be preloaded"
 msgstr "Ensuring hardened_malloc is set to be preloaded"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1139
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1227
 msgid "Your hardware does not support secure boot."
 msgstr "Your hardware does not support secure boot."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1144
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1232
 msgid ""
 "The system will be unable to verify that kernel modules are signed or the "
 "boot process."
@@ -622,106 +657,106 @@ msgstr ""
 "The system will be unable to verify that kernel modules are signed or the "
 "boot process."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1150
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1238
 msgid "Ensuring secure boot is enabled"
 msgstr "Ensuring secure boot is enabled"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1184
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1272
 msgid "Bash environment is not locked down."
 msgstr "Bash environment is not locked down."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1185
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1273
 msgid "The following files do not appear to be immutable or do not exist:"
 msgstr "The following files do not appear to be immutable or do not exist:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1194
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1282
 msgid "Ensuring current user's bash environment is locked down"
 msgstr "Ensuring current user's bash environment is locked down"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1212
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1300
 msgid "CUPS (the printing service) is enabled."
 msgstr "CUPS (the printing service) is enabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1217
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1305
 msgid "CUPS (the printing service) is disabled, but unmasked."
 msgstr "CUPS (the printing service) is disabled, but unmasked."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1224
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1312
 #, python-brace-format
 msgid "CUPS (the printing service) has unexpected status '{0}'."
 msgstr "CUPS (the printing service) has unexpected status '{0}'."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1230
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1318
 #, python-brace-format
 msgid "{0} is enabled."
 msgstr "{0} is enabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1244
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1332
 #, python-brace-format
 msgid "{0} is disabled, but unmasked."
 msgstr "{0} is disabled, but unmasked."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1259
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1347
 #, python-brace-format
 msgid "{0} has unexpected status '{1}'."
 msgstr "{0} has unexpected status '{1}'."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1262
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1350
 msgid "Ensuring printing services are disabled"
 msgstr "Ensuring printing services are disabled"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1279
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1367
 #, python-brace-format
 msgid "Webcam module is blacklisted in {0} but is still enabled."
 msgstr "Webcam module is blacklisted in {0} but is still enabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1282
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1370
 msgid "To disable it, you must reboot."
 msgstr "To disable it, you must reboot."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1291
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1300
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1379
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1388
 msgid "Webcam module is enabled."
 msgstr "Webcam module is enabled."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1302
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1390
 #: files/system/usr/libexec/secureblue/audit_utils/__init__.py:116
 msgid "Checking whether webcam module is disabled"
 msgstr "Checking whether webcam module is disabled"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1323
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1411
 #, python-brace-format
 msgid "{0} is configured with an unknown URL."
 msgstr "{0} is configured with an unknown URL."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1326
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1414
 #, python-brace-format
 msgid "{0} is not a verified flatpak repository."
 msgstr "{0} is not a verified flatpak repository."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1329
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1417
 #, python-brace-format
 msgid "Auditing flatpak remote {0}"
 msgstr "Auditing flatpak remote {0}"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1356
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1444
 #, python-brace-format
 msgid "{0} is a web browser whose sandbox is degraded by Flatpak."
 msgstr "{0} is a web browser whose sandbox is degraded by Flatpak."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1361
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1449
 msgid "To uninstall it, run:"
 msgstr "To uninstall it, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1365
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1453
 msgid "Flatpak is installed, but the browser list could not be found."
 msgstr "Flatpak is installed, but the browser list could not be found."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1369
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1457
 msgid "Ensuring no web browsers are installed through Flatpak"
 msgstr "Ensuring no web browsers are installed through Flatpak"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1403
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1491
 msgid ""
 "The auto-update setting must be enabled in Bazaar for Flatpaks to be "
 "automatically updated."
@@ -729,15 +764,15 @@ msgstr ""
 "The auto-update setting must be enabled in Bazaar for Flatpaks to be "
 "automatically updated."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1408
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1496
 msgid "To resolve this, run:"
 msgstr "To resolve this, run:"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1415
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1503
 msgid "Bazaar must be running for Flatpaks to be automatically updated."
 msgstr "Bazaar must be running for Flatpaks to be automatically updated."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1420
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1508
 msgid ""
 "To resolve this, start Bazaar and ensure that Bazaar's daemon is set to "
 "start on boot."
@@ -745,67 +780,67 @@ msgstr ""
 "To resolve this, start Bazaar and ensure that Bazaar's daemon is set to "
 "start on boot."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1426
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1514
 msgid "Ensuring Bazaar is running and has automatic updates enabled"
 msgstr "Ensuring Bazaar is running and has automatic updates enabled"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1463
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1551
 #, python-brace-format
 msgid "Auditing {0}"
 msgstr "Auditing {0}"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1479
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1567
 msgid "[Audit process interrupted. Exiting.]"
 msgstr "[Audit process interrupted. Exiting.]"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1490
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1509
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1578
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1597
 msgid "CAUTION: Some checks skipped due to running as root."
 msgstr "CAUTION: Some checks skipped due to running as root."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1500
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1588
 #, python-brace-format
 msgid "*** Error in check '{0}' ***"
 msgstr "*** Error in check '{0}' ***"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1502
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1590
 msgid "*** Continuing... ***"
 msgstr "*** Continuing... ***"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1506
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1594
 #, python-brace-format
 msgid "Use option '{0}' to skip flatpak recommendations."
 msgstr "Use option '{0}' to skip flatpak recommendations."
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1512
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1600
 msgid "*** WARNING: Unexpected error occurred. ***"
 msgstr "*** WARNING: Unexpected error occurred. ***"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1523
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1611
 msgid "Audit secureblue configuration for security"
 msgstr "Audit secureblue configuration for security"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1528
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1616
 msgid "usage: "
 msgstr "usage: "
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1529
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1617
 msgid "options"
 msgstr "options"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1530
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1618
 msgid "show this help message and exit"
 msgstr "show this help message and exit"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1533
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1621
 msgid "ignore configuration file"
 msgstr "ignore configuration file"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1535
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1623
 msgid "display output as JSON"
 msgstr "display output as JSON"
 
-#: files/system/usr/libexec/secureblue/audit_secureblue.py:1536
+#: files/system/usr/libexec/secureblue/audit_secureblue.py:1624
 msgid "skip categories or individual checks"
 msgstr "skip categories or individual checks"
 

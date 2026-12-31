@@ -19,3 +19,4 @@ modules:
       - libdnf5-clear-history.sh
       - backupetc.sh
       - remove-bluebuild-nushell.sh
+      - bootc-container-lint.sh

@@ -4,24 +4,24 @@
 
 modules:
   - type: files
-    source: ghcr.io/blue-build/modules@sha256:5ae75be8ac0215cb89b80bd4e4e606744b799706722c21ba357f8257ddd71a12
+    source: ghcr.io/blue-build/modules@sha256:8c5cdd4698f0f23907024f11f99d823f305ee3fa741c0991d39ffc6d0e6e6128
     files:
       - source: system/nvidia
         destination: /
 
   - type: justfiles
-    source: ghcr.io/blue-build/modules@sha256:5ae75be8ac0215cb89b80bd4e4e606744b799706722c21ba357f8257ddd71a12
+    source: ghcr.io/blue-build/modules@sha256:8c5cdd4698f0f23907024f11f99d823f305ee3fa741c0991d39ffc6d0e6e6128
     validate: true
     include:
       - nvidia
 
   - type: script
-    source: ghcr.io/blue-build/modules@sha256:5ae75be8ac0215cb89b80bd4e4e606744b799706722c21ba357f8257ddd71a12
+    source: ghcr.io/blue-build/modules@sha256:8c5cdd4698f0f23907024f11f99d823f305ee3fa741c0991d39ffc6d0e6e6128
     scripts:
       - installnvidiakmod.sh
 
   - type: script
-    source: ghcr.io/blue-build/modules@sha256:5ae75be8ac0215cb89b80bd4e4e606744b799706722c21ba357f8257ddd71a12
+    source: ghcr.io/blue-build/modules@sha256:8c5cdd4698f0f23907024f11f99d823f305ee3fa741c0991d39ffc6d0e6e6128
     scripts:
       - signnvidiakmod.sh
     secrets:
@@ -32,7 +32,7 @@ modules:
           destination: /tmp/certs/private_key.priv
 
   - type: script
-    source: ghcr.io/blue-build/modules@sha256:5ae75be8ac0215cb89b80bd4e4e606744b799706722c21ba357f8257ddd71a12
+    source: ghcr.io/blue-build/modules@sha256:8c5cdd4698f0f23907024f11f99d823f305ee3fa741c0991d39ffc6d0e6e6128
     scripts:
       - installnvidiapackages.sh
       - remove-nvidia-repos.sh

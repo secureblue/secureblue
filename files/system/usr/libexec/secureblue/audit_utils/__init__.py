@@ -13,9 +13,11 @@ import os
 import re
 import subprocess
 import textwrap
+from pathlib import Path
 from typing import Final
 
 from auditor import AuditError, Status, gettext_marker
+from shared.anticheat import MMAP_RND_BITS_ANTICHEAT
 from shared.utils import get_config_dir
 
 from .containers import ContainersPolicyAudit
@@ -149,18 +151,27 @@ def normalize_sysctl(sysctl: str) -> str:
     return replacements.get(result, result)
 
 
-def validate_sysctl(sysctl: str, actual: str, expected: str) -> bool:
+def validate_sysctl(sysctl: str, actual: str, expected: str) -> Status:
     """Validate a sysctl value against an expected value."""
     match sysctl:
         case "kernel.sysrq":
-            # Both 0 and 4 are secure values for this setting. For details, see:
+            # Allow only keyboard control (SAK, unraw) for SysRq key
             # https://www.kernel.org/doc/html/latest/admin-guide/sysrq.html
-            return actual in (expected, "0", "4")
+            sysrq = int(actual)
+            allowed_mask = 0x4 | int(expected)
+            return PASS if sysrq & allowed_mask == sysrq else FAIL
         case "kernel.yama.ptrace_scope":
             # Higher values are more stringent.
-            return int(actual) >= int(expected)
+            return PASS if int(actual) >= int(expected) else FAIL
+        case "vm.mmap_rnd_bits":
+            rnd_bits = int(actual)
+            if rnd_bits >= int(expected):
+                return PASS
+            if rnd_bits >= MMAP_RND_BITS_ANTICHEAT:
+                return WARN
+            return FAIL
         case _:
-            return actual == expected
+            return PASS if actual == expected else FAIL
 
 
 def analyze_active_container_policy() -> tuple[ContainersPolicyAudit, str]:
@@ -168,9 +179,15 @@ def analyze_active_container_policy() -> tuple[ContainersPolicyAudit, str]:
     Analyze active containers policy. Returns the results of the analysis and
     the path of the policy file.
     """
-    policy_file = "/etc/containers/policy.json"
-    local_override_file = get_config_dir() / "containers/policy.json"
-    if local_override_file.exists():
-        policy_file = str(local_override_file)
+    distro_policy_file = Path("/usr/share/containers/policy.json")
+    system_policy_file = Path("/etc/containers/policy.json")
+    user_policy_file = get_config_dir() / "containers/policy.json"
 
-    return ContainersPolicyAudit.from_file(policy_file), policy_file
+    if user_policy_file.exists():
+        active_policy_file = user_policy_file
+    elif system_policy_file.exists():
+        active_policy_file = system_policy_file
+    else:
+        active_policy_file = distro_policy_file
+
+    return ContainersPolicyAudit.from_file(active_policy_file), str(active_policy_file)

@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Final
 
 from shared import sandbox
+from shared.bluetooth import BLUE_MOD_DIR, BLUE_MOD_FILE
 from shared.utils import (
     ask_yes_no,
     is_module_loaded,
@@ -21,7 +22,8 @@ from shared.utils import (
 BLUE_HELP: Final[str] = """
 This python script toggles if bluetooth is enabled by creating or deleting a modprobe file at
 "/etc/modprobe.d/99-bluetooth.conf" to disable or enable the kernel modules
-needed for Bluetooth. Note this change only takes affect upon reboot.
+needed for Bluetooth. Enabling takes effect immediately. Disabling stops the Bluetooth service
+immediately, and the kernel modules are unloaded on reboot.
 
 usage:
 ujust set-bluetooth-modules
@@ -39,9 +41,6 @@ ujust set-bluetooth-modules status
 ujust set-bluetooth-modules --help
     Prints this message.
 """
-
-BLUE_MOD_DIR: Final[str] = "/etc/modprobe.d"
-BLUE_MOD_FILE: Final[str] = f"{BLUE_MOD_DIR}/99-bluetooth.conf"
 
 
 def print_status(enabled_by_file: bool) -> None:
@@ -75,7 +74,21 @@ def main() -> int:
         return 1
 
     enabled_by_file = Path(BLUE_MOD_FILE).exists()
-    bluetooth_function = sandbox.SandboxedFunction("bluetooth.py", read_write_paths=[BLUE_MOD_DIR])
+    bluetooth_function: sandbox.SandboxedFunction
+    if mode == "on":
+        bluetooth_function = sandbox.SandboxedFunction(
+            "bluetooth.py",
+            read_write_paths=[BLUE_MOD_DIR],
+            # allow to load kernel modules in-place
+            allowed_syscalls=["finit_module"],
+            capabilities=["CAP_SYS_MODULE"],
+            remove_sandbox_arguments=["--property=ProtectKernelModules"],
+        )
+    else:
+        bluetooth_function = sandbox.SandboxedFunction(
+            "bluetooth.py",
+            read_write_paths=[BLUE_MOD_DIR],
+        )
     match mode:
         case "on" | "off":
             target_state_enabled = mode == "on"

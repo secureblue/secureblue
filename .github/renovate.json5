@@ -1,0 +1,80 @@
+{
+    extends: ["config:best-practices", "group:allNonMajor", "schedule:weekly"],
+    minimumReleaseAge: "7 days",
+    customManagers: [
+        {
+            customType: "regex",
+            managerFilePatterns: [
+                ".github/workflows/*.yaml",
+                ".github/workflows/*.yml",
+            ],
+            matchStrings: [
+                "#\\s?renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( extractVersion=(?<extractVersion>\\S+))?\\s*[\\w-]+:\\s*(?<currentValue>\\S+)",
+            ],
+        },
+        {
+            customType: "regex",
+            managerFilePatterns: [
+                ".github/workflows/*.yaml",
+                ".github/workflows/*.yml",
+            ],
+            matchStrings: [
+                "--chunkah-version (?<currentValue>v[0-9.]+)@(?<currentDigest>sha256:[a-f0-9]+)",
+            ],
+            depNameTemplate: "quay.io/coreos/chunkah",
+            datasourceTemplate: "docker",
+        },
+        {
+            customType: "regex",
+            managerFilePatterns: ["recipes/**/recipe-*.yml"],
+            matchStrings: [
+                'nushell-version: "(?<currentValue>[a-z0-9.]+)@(?<currentDigest>sha256:[a-f0-9]+)"',
+            ],
+            depNameTemplate: "ghcr.io/blue-build/nushell-image",
+            datasourceTemplate: "docker",
+        },
+        {
+            customType: "regex",
+            managerFilePatterns: [".pre-commit-config.yaml"],
+            matchStrings: [
+                "repo: https://github\\.com/(?<depName>\\S+)\\s+rev: (?<currentDigest>[a-f0-9]{40}) # (?<currentValue>\\S+)",
+            ],
+            datasourceTemplate: "github-tags",
+        },
+    ],
+    packageRules: [
+        {
+            enabled: false,
+            matchUpdateTypes: ["digest", "pinDigest", "pin"],
+            matchDepTypes: ["container"],
+            matchFileNames: [
+                ".github/workflows/**.yaml",
+                ".github/workflows/**.yml",
+            ],
+        },
+        {
+            matchDepNames: ["ghcr.io/blue-build/nushell-image"],
+            groupName: "BlueBuild nushell image",
+            minimumReleaseAgeBehaviour: "timestamp-optional",
+        },
+        {
+            matchDepNames: ["quay.io/coreos/chunkah"],
+            groupName: "chunkah",
+            minimumReleaseAgeBehaviour: "timestamp-optional",
+        },
+        {
+            matchManagers: ["pip_requirements"],
+            groupName: "Python lint dependencies",
+        },
+        {
+            matchManagers: ["pip_requirements"],
+            matchUpdateTypes: ["major"],
+            dependencyDashboardApproval: true,
+        },
+        {
+            matchDepNames: ["docker.io/library/fedora"],
+            groupName: "Fedora image",
+            minimumReleaseAgeBehaviour: "timestamp-optional",
+        },
+    ],
+}

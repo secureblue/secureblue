@@ -14,12 +14,15 @@ IMAGE_REF="ghcr.io/secureblue/${IMAGE_VARIANT_ID}"
 sed -i '/^install squashfs /d' /usr/lib/modprobe.d/secureblue.conf
 
 # https://github.com/ublue-os/bazzite/issues/4126#issuecomment-3980175243
-dnf remove -y google-noto-fonts-all homebrew bazaar
+dnf remove -y google-noto-fonts-all homebrew
 dnf install -y secureblue-logos
 dnf reinstall -y polkit
 dnf install -y anaconda-live firefox libblockdev-btrfs libblockdev-btrfs libblockdev-lvm libblockdev-dm
 
-systemctl disable --global secureblue-flatpak-setup.service secureblue-flatpak-setup.timer podman-auto-update.timer flatpak-user-update.timer
+# Remove bazaar from the panel since it's removed from the liveenv, otherwise it shows up as a broken icon
+sed -i '/Bazaar/d' /usr/share/plasma/look-and-feel/org.fedoraproject.fedora.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
+
+systemctl disable --global secureblue-flatpak-setup.service secureblue-flatpak-setup.timer podman-auto-update.timer secureblue-bazaar-setup.timer
 systemctl disable rpm-ostreed-automatic.timer rpm-ostree-countme.service rpm-ostree-countme.timer bootloader-update.service
 
 rm -f /usr/share/applications/org.mozilla.Firefox.desktop /usr/share/applications/org.mozilla.firefox.desktop /usr/share/applications/firefox.desktop /usr/share/applications/firefox-wayland.desktop /usr/share/applications/firefox-x11.desktop
@@ -35,7 +38,6 @@ jq --arg image_ref "${IMAGE_REF}" \
         {
             "type": "sigstoreSigned",
             "keyPaths": [
-                "/usr/share/pki/containers/secureblue.pub",
                 "/usr/share/pki/containers/secureblue-2025.pub"
             ],
             "signedIdentity": {
@@ -43,11 +45,11 @@ jq --arg image_ref "${IMAGE_REF}" \
                 "dockerRepository": $image_ref
             }
         }
-    ]' /etc/containers/policy.json | tee /etc/containers/policy.json.tmp && mv /etc/containers/policy.json.tmp /etc/containers/policy.json
+    ]' /usr/share/containers/policy.json >/etc/containers/policy.json
 
 # Disable suspend/sleep during live environment and initial setup
 # This prevents the system from suspending during installation or first-boot user creation
-cat > /usr/share/glib-2.0/schemas/zz3-secureblue-installer-power.gschema.override <<'EOF'
+cat >/usr/share/glib-2.0/schemas/zz3-secureblue-installer-power.gschema.override <<'EOF'
 [org.gnome.settings-daemon.plugins.power]
 sleep-inactive-ac-type='nothing'
 sleep-inactive-battery-type='nothing'
@@ -66,13 +68,12 @@ rm -f /etc/xdg/autostart/org.gnome.Software.desktop
 # disable the gnome-software shell search provider
 echo '
 DefaultDisabled=true
-' > /usr/share/gnome-shell/search-providers/org.gnome.Software-search-provider.ini
-
+' >/usr/share/gnome-shell/search-providers/org.gnome.Software-search-provider.ini
 
 sed -i -e 's/ Fedora/ secureblue/' /usr/share/anaconda/gnome/fedora-welcome || true
 sed -i -e 's/Fedora/secureblue/g' /usr/share/anaconda/gnome/org.fedoraproject.welcome-screen.desktop
 
-cat > /etc/anaconda/profile.d/secureblue.conf <<'EOF'
+cat >/etc/anaconda/profile.d/secureblue.conf <<'EOF'
 # Anaconda configuration file for secureblue
 
 [Profile]
@@ -142,11 +143,20 @@ echo -e "$ENROLLMENT_PASSWORD\n$ENROLLMENT_PASSWORD" | mokutil --import "$SECURE
 %end
 EOF
 
+# always use image chrony config, overwrite any changes made by anaconda
+tee /usr/share/anaconda/post-scripts/restore-chrony.ks <<'EOF'
+%post
+set -euo pipefail
+cp /usr/share/secureblue/etc/chrony.conf /etc/chrony.conf
+%end
+EOF
+
 # Interactive Kickstart
 tee -a /usr/share/anaconda/interactive-defaults.ks <<EOF
 ostreecontainer --url=${IMAGE_REF}:${IMAGE_TAG} --transport=containers-storage
 %include /usr/share/anaconda/post-scripts/install-configure-upgrade.ks
 %include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks
+%include /usr/share/anaconda/post-scripts/restore-chrony.ks
 EOF
 
 # Signed Images
@@ -160,7 +170,7 @@ EOF
 rm -f /etc/sway/config.d/99-noxwayland.conf /etc/systemd/user/org.gnome.Shell@user.service.d/override.conf /etc/systemd/user/plasma-kwin_wayland.service.d/override.conf
 
 # hide root account creation in cockpit
-cat >> /usr/share/cockpit/branding/fedora/branding.css << 'EOF'
+cat >>/usr/share/cockpit/branding/fedora/branding.css <<'EOF'
 .anaconda {
     .pf-v6-c-form__section:has(#anaconda-screen-accounts-root-account-enable-root-account) {
         /* Hide the whole section with "Enable root account". Might be not as reliable as it seems to be */
@@ -169,8 +179,8 @@ cat >> /usr/share/cockpit/branding/fedora/branding.css << 'EOF'
 }
 EOF
 
-# disable password strength labels
-cat >> /usr/share/cockpit/branding/fedora/branding.css << 'EOF'
+# disable password strength labels and ntp config section
+cat >>/usr/share/cockpit/branding/fedora/branding.css <<'EOF'
 .anaconda {
     #disk-encryption-password-strength-label {
         display: none;
@@ -179,18 +189,33 @@ cat >> /usr/share/cockpit/branding/fedora/branding.css << 'EOF'
     #anaconda-screen-accounts-create-account-password-strength-label {
         display: none;
     }
+
+    #anaconda-screen-date-time-configure-ntp {
+        display: none;
+    }
 }
 EOF
 
 # Disable "ask an AI chatbot" in the context menu
 mkdir -p /etc/firefox/policies
-cat >> /etc/firefox/policies/policies.json << 'EOF'
+cat >>/etc/firefox/policies/policies.json <<'EOF'
 {
-  "policies": {
-    "Preferences": {
-      "browser.ml.chat.menu": { "Value": false, "Status": "locked" },
-      "browser.ml.enable": { "Value": false, "Status": "locked" }
+    "policies": {
+        "Preferences": {
+            "browser.ml.chat.menu": { "Value": false, "Status": "locked" },
+            "browser.ml.enable": { "Value": false, "Status": "locked" }
+        }
     }
-  }
 }
 EOF
+
+# Use standard malloc for firefox
+mv /usr/bin/firefox /usr/bin/firefox.bin
+cat >/usr/bin/firefox <<'EOF'
+#!/usr/bin/bash
+exec /usr/bin/with-standard-malloc /usr/bin/firefox.bin "$@"
+EOF
+chmod 0755 /usr/bin/firefox
+
+rm /mnt
+mkdir -m 0755 /mnt

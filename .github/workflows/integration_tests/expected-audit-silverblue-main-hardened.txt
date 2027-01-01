@@ -1,10 +1,11 @@
-{"name":"audit_kargs","description":"Checking for hardened kernel arguments","status":"warn","notes":[{"text":"Missing kernel argument (32-bit support): ia32_emulation=0","status":"warn"},{"text":"Missing kernel argument (force-disable SMT): nosmt=force","status":"warn"},{"text":"Missing kernel argument (unstable): amd_iommu=force_isolation","status":"warn"},{"text":"Missing kernel argument (unstable): bdev_allow_write_mounted=0","status":"warn"},{"text":"Missing kernel argument (unstable): debugfs=off","status":"warn"},{"text":"Missing kernel argument (unstable): efi=disable_early_pci_dma","status":"warn"},{"text":"Missing kernel argument (unstable): gather_data_sampling=force","status":"warn"},{"text":"Missing kernel argument (unstable): mem_encrypt=on","status":"warn"},{"text":"Missing kernel argument (unstable): oops=panic","status":"warn"}]}
+{"name":"audit_kargs","description":"Checking for hardened kernel arguments","status":"warn","notes":[{"text":"Missing kernel argument (32-bit support): ia32_emulation=0","status":"warn"},{"text":"Missing kernel argument (force-disable SMT): nosmt=force","status":"warn"},{"text":"Missing kernel argument (unstable): amd_iommu=force_isolation","status":"warn"},{"text":"Missing kernel argument (unstable): bdev_allow_write_mounted=0","status":"warn"},{"text":"Missing kernel argument (unstable): debugfs=off","status":"warn"},{"text":"Missing kernel argument (unstable): efi=disable_early_pci_dma","status":"warn"},{"text":"Missing kernel argument (unstable): gather_data_sampling=force","status":"warn"},{"text":"Missing kernel argument (unstable): mem_encrypt=on","status":"warn"},{"text":"Missing kernel argument (unstable): oops=panic","status":"warn"},{"text":"Missing kernel argument (unstable): page_table_check=on","status":"warn"}]}
 {"name":"audit_sysctl","description":"Ensuring no sysctl overrides","status":"info","notes":[{"text":"Unable to read some sysctl settings. Run as root for full info.","status":"info"}]}
 {"name":"audit_signed_image","description":"Ensuring a signed image is in use","status":"fail","notes":[]}
 {"name":"audit_modprobe","description":"Ensuring no modprobe overrides","status":"pass","notes":[]}
-{"name":"audit_container_policy","description":"Analyzing container policy","status":"fail","notes":[{"text":"The file /etc/containers/policy.json has been modified.","status":"info"},{"text":"The default container policy is insecure.","status":"fail"}]}
-{"name":"audit_unconfined_userns","description":"Ensuring unconfined user namespace creation disallowed","status":"pass","notes":[]}
-{"name":"audit_container_userns","description":"Ensuring container user namespace creation disallowed","status":"pass","notes":[]}
+{"name":"audit_container_policy","description":"Analyzing container policy","status":"fail","notes":[{"text":"Container policy has a system-wide override at /etc/containers/policy.json.","status":"info"},{"text":"The default container policy is insecure.","status":"fail"}]}
+{"name":"audit_trivalent_flatpak_exec","description":"Ensuring Trivalent cannot execute flatpaks","status":"fail","notes":[]}
+{"name":"audit_trivalent_drm","description":"Ensuring Trivalent cannot execute the writable Widevine library","status":"fail","notes":[]}
+{"name":"audit_anticheat","description":"Checking for anticheat-related security degradations","status":"pass","notes":[]}
 {"name":"audit_ptrace","description":"Ensuring ptrace is forbidden","status":"pass","notes":[]}
 {"name":"audit_usbguard","description":"Ensuring USBGuard is active","status":"fail","notes":[{"text":"USBGuard is not enabled.","status":"fail"}]}
 {"name":"audit_chronyd","description":"Ensuring chronyd is active","status":"pass","notes":[]}
@@ -13,8 +14,6 @@
 {"name":"audit_update_timer","description":"Ensuring automatic system updates are enabled","status":"pass","notes":[]}
 {"name":"audit_podman_auto_update","description":"Ensuring podman-auto-update.timer is enabled","status":"pass","notes":[]}
 {"name":"audit_podman_global_auto_update","description":"Ensuring podman-auto-update.timer is enabled globally","status":"pass","notes":[]}
-{"name":"audit_flatpak_auto_update","description":"Ensuring flatpak-user-update.timer is enabled globally","status":"pass","notes":[]}
-{"name":"audit_flatpak_auto_update","description":"Ensuring flatpak-system-update.timer is enabled","status":"pass","notes":[]}
 {"name":"audit_groups","description":"Ensuring user is not a member of the wheel group","status":"fail","notes":[]}
 {"name":"audit_groups","description":"Checking if user is in groups with security implications","status":"pass","notes":[]}
 {"name":"audit_xwayland","description":"Ensuring Xwayland is disabled for GNOME","status":"pass","notes":[]}

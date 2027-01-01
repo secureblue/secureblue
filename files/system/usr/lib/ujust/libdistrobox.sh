@@ -10,7 +10,7 @@
 ## Create an ubuntu distrobox named someubuntubox with no custom homedir and unshare network namespace
 ## ($3 is required if supplying extra args, using "" makes the function skip it)
 # Distrobox "ubuntu:latest" "someubuntubox" "" --unshare-ns
-function Distrobox (){
+function Distrobox() {
     IMAGE="$1"
     NAME="$2"
     HOMEDIR=""
@@ -42,7 +42,7 @@ function Distrobox (){
 # Assemble confirm "" ubuntu
 ## Remove a container defined in the default ini manifest
 # Assemble rm "" ubuntu
-function Assemble(){
+function Assemble() {
     # Set defaults
     ACTION="create"
     FILE="/etc/distrobox/distrobox.ini"
@@ -99,12 +99,12 @@ function Assemble(){
 ## Function to parse a distrobox.ini file and make a selectable list from it
 ########
 ## Parse a distrobox.ini manifest and let user select which container to setup
-# AssembleList "$HOME/distrobox.ini" create
+# AssembleList prompt create "$HOME/distrobox.ini"
 ## Parse a distrobox.ini manifest and create ubuntu container without confirmation
-# AssembleList "$HOME/distrobox.ini" noconfirmcreate ubuntu
-function AssembleList (){
+# AssembleList ubuntu noconfirmcreate "$HOME/distrobox.ini"
+function AssembleList() {
     # Set defaults
-    FILE="$1"
+    FILE="$3"
     ACTION="create"
     CHOICE="prompt"
 
@@ -115,9 +115,9 @@ function AssembleList (){
     fi
 
     # If a CHOICE is predefined
-    if [[ -n "$3" ]]; then
+    if [[ -n "$1" ]]; then
         # Replace default choice
-        CHOICE="$3"
+        CHOICE="$1"
     fi
 
     # If the choice is "prompt" then ask user what container they want

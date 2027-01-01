@@ -6,24 +6,39 @@
 
 set -euo pipefail
 
-selinux_policy_version="$(rpm -q --qf '%{version}-%{release}' selinux-policy)"
-dnf install -y --setopt=install_weak_deps=False --enable-repo=updates-archive \
-    "selinux-policy-devel-${selinux_policy_version}"
+policy_version="$(rpm -q --qf '%{version}-%{release}' selinux-policy)"
+dnf download --enable-repo=updates-archive --skip-unavailable \
+    "selinux-policy-devel-${policy_version}"
+devel_rpm="selinux-policy-devel-${policy_version}.noarch.rpm"
+if [[ ! -f "${devel_rpm}" ]]; then
+    echo "selinux-policy-devel-${policy_version} not found in Fedora repos."
+    echo "Falling back to direct download from Bodhi."
+    bodhi_dir=$(mktemp -d)
+    (
+        cd "${bodhi_dir}"
+        dnf install -y bodhi-client
+        bodhi updates download --builds "selinux-policy-${policy_version}" --gpg
+        dnf remove -y bodhi-client
+    )
+    mv "${bodhi_dir}/${devel_rpm}" .
+    rm -rf "${bodhi_dir}"
+fi
+dnf install -y --setopt=install_weak_deps=False --setopt=localpkg_gpgcheck=True "${devel_rpm}"
+rm -f "${devel_rpm}"
 
-policy_modules=(flatpakfull stdmalloc systemsettings)
+policy_modules=(flatpakfull)
 
 cil_policy_modules=(
     './selinux/flatpakfull/grant_systemd_flatpak_exec.cil'
     './selinux/ptrace/container-ptrace.cil'
+    './selinux/secureblue_constraints.cil'
     './selinux/sockets/secureblue_audit_sockets.cil'
     './selinux/sockets/secureblue_deny_alg_sockets.cil'
     './selinux/sockets/secureblue_deny_ipsec_sockets.cil'
     './selinux/sockets/secureblue_deny_obscure_sockets.cil'
     './selinux/sockets/secureblue_deny_packet_radio_sockets.cil'
     './selinux/sockets/secureblue_socket_utils.cil'
-    './selinux/user_namespace/harden_container_userns.cil'
-    './selinux/user_namespace/harden_userns.cil'
-    './selinux/user_namespace/userns_deny_unconfined_relabels.cil'
+    './selinux/upstream/temp_fix_polkit_faillock.cil'
 )
 
 for module in "${policy_modules[@]}"; do

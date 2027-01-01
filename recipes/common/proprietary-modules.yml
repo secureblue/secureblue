@@ -4,7 +4,7 @@
 
 modules:
   - type: dnf
-    source: ghcr.io/blue-build/modules@sha256:f1273b17987eed439b0feff77bf4b7f1c734e6f77607dc99c9de9d9070555c7a
+    source: ghcr.io/blue-build/modules@sha256:5ae75be8ac0215cb89b80bd4e4e606744b799706722c21ba357f8257ddd71a12
     install:
       install-weak-deps: false
       packages:
@@ -13,7 +13,7 @@ modules:
             - pipewire-libs-extra
 
   - type: dnf
-    source: ghcr.io/blue-build/modules@sha256:f1273b17987eed439b0feff77bf4b7f1c734e6f77607dc99c9de9d9070555c7a
+    source: ghcr.io/blue-build/modules@sha256:5ae75be8ac0215cb89b80bd4e4e606744b799706722c21ba357f8257ddd71a12
     replace:
       - from-repo: fedora-multimedia
         skip-unavailable: true
@@ -29,7 +29,7 @@ modules:
           - mesa-vulkan-drivers
 
   - type: dnf
-    source: ghcr.io/blue-build/modules@sha256:f1273b17987eed439b0feff77bf4b7f1c734e6f77607dc99c9de9d9070555c7a
+    source: ghcr.io/blue-build/modules@sha256:5ae75be8ac0215cb89b80bd4e4e606744b799706722c21ba357f8257ddd71a12
     replace:
       - from-repo: fedora-multimedia
         skip-unavailable: true

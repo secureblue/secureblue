@@ -19,8 +19,7 @@ cp /usr/share/secureblue/etc/firewalld/zones/FedoraServer.xml /etc/firewalld/zon
 # Undo chronyd timeserver configuration from Anaconda, which is empty sometimes.
 cp /usr/share/secureblue/etc/chrony.conf /etc/chrony.conf
 
-if command -v flatpak &> /dev/null
-then
+if command -v flatpak &>/dev/null; then
     flatpak remote-delete --system --force fedora || true
     flatpak remote-delete --user --force fedora || true
     flatpak remote-delete --system --force fedora-testing || true

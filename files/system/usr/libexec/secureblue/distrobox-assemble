@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# SPDX-FileCopyrightText: Copyright 2025-2026 The Secureblue Authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Distroboxes are gathered from distrobox.ini, please add them there
+# shellcheck disable=SC1091
+source /usr/lib/ujust/ujust.sh
+AssembleList "$@"

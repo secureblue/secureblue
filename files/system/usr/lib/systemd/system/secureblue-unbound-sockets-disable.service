@@ -1,0 +1,14 @@
+[Unit]
+Description=Disables previously dns-selector enabled unbound sockets
+ConditionPathExists=!/var/lib/secureblue-unbound-sockets-migrate.stamp
+ConditionPathExists=/etc/systemd/system/sockets.target.wants/unbound.socket
+ConditionPathExists=/etc/systemd/system/sockets.target.wants/unbound-control.socket
+Before=dnsconfd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl disable --now unbound.socket unbound-control.socket
+ExecStartPost=/usr/bin/touch /var/lib/secureblue-unbound-sockets-migrate.stamp
+
+[Install]
+WantedBy=dnsconfd.service

@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: Copyright 2025-2026 The Secureblue Authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+name: push-provenance
+permissions: {}
+on:
+  workflow_call:
+    inputs:
+      artifact-name:
+        type: string
+        required: true
+      image-ref:
+        type: string
+        required: true
+      digest:
+        type: string
+        required: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.image-ref }}
+  cancel-in-progress: true
+
+jobs:
+  push-attestation:
+    name: Push provenance attestation
+    runs-on: ubuntu-26.04
+    permissions:
+      packages: write # to push attestation to GHCR
+    steps:
+      - name: Install oras
+        uses: oras-project/setup-oras@v2.0.4
+        with:
+          # renovate: datasource=github-releases depName=oras-project/oras
+          version: 1.4.0
+
+      - name: Get registry info
+        id: registry-info
+        shell: bash
+        env:
+          FULL_IMAGE_REF: ${{ inputs.image-ref }}
+        run: |
+          registry="${FULL_IMAGE_REF%%/*}"
+          registry_username="${FULL_IMAGE_REF#*/}"
+          registry_username="${registry_username%%/*}"
+          echo "REGISTRY=${registry}" >>"${GITHUB_OUTPUT}"
+          echo "REGISTRY_USERNAME=${registry_username}" >>"${GITHUB_OUTPUT}"
+
+      - name: Log in to registry
+        uses: redhat-actions/podman-login@v2.0
+        with:
+          registry: ${{ steps.registry-info.outputs.REGISTRY }}
+          username: ${{ steps.registry-info.outputs.REGISTRY_USERNAME }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download SLSA attestation
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: ${{ inputs.artifact-name }}
+
+      - name: Push attestation
+        shell: bash
+        env:
+          FULL_IMAGE_REF: ${{ inputs.image-ref }}
+          IMAGE_DIGEST: ${{ inputs.digest }}
+        run: |
+          image_repo="${FULL_IMAGE_REF%:*}"
+          provenance_digest=$(
+            oras attach --artifact-type 'application/vnd.in-toto.provenance+dsse' \
+              --format go-template --template '{{.digest}}' \
+              "${image_repo}@${IMAGE_DIGEST}" \
+              'provenance.intoto.json:application/vnd.dsse.envelope.v1+json'
+          )
+          oras tag "${image_repo}@${provenance_digest}" "${IMAGE_DIGEST/:/-}-provenance"

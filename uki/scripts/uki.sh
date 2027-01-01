@@ -43,9 +43,9 @@ digest="$(bootc container compute-composefs-digest "${target}")"
 # above.
 kargs_d=$(
     grep -rh '"' "${target}/usr/lib/bootc/kargs.d" |
-    grep -v '^#' | sed 's/,$//' | tr -d ' "' | tr '\n' ' '
+        grep -v '^#' | sed 's/,$//' | tr -d ' "' | tr '\n' ' '
 )
-printf "composefs=%s %s\n" "${digest}" "${kargs_d}" > /etc/kernel/cmdline
+printf "composefs=%s %s\n" "${digest}" "${kargs_d}" >/etc/kernel/cmdline
 
 # Generate and sign the UKI with the digest embedded
 ukify build \

@@ -20,6 +20,7 @@ addons=(
     "gather_data_sampling=force"
     "mem_encrypt=on"
     "oops=panic"
+    "page_table_check=on"
     "amdgpu.dcdebugmask=0x10" # https://invent.kde.org/kde-linux/kde-linux/-/merge_requests/431
     "module_blacklist=nouveau"
     "nouveau.config=NvGspRm=1" # https://nouveau.freedesktop.org/PowerManagement.html

@@ -4,6 +4,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import json
 import os
 import re
 import shutil
@@ -50,7 +51,8 @@ temp_dir = tempfile.mkdtemp(prefix="justfile-tmp-", dir=".")
 recipe_paths = []
 for justfile in justfiles:
     try:
-        recipes = command_stdout("just", "-f", justfile, "--summary").split()
+        justfile_dump = command_stdout("just", "-f", justfile, "--dump", "--dump-format", "json")
+        recipes = json.loads(justfile_dump)["recipes"]
     except subprocess.CalledProcessError:
         print(f"Error parsing justfile '{justfile}'")
         sys.exit(1)
@@ -62,6 +64,12 @@ for justfile in justfiles:
             with open(recipe_fd, "w", encoding="utf8") as recipe_file:
                 recipe_file.write(recipe_script)
             recipe_paths.append(recipe_path)
+
+if not recipe_paths:
+    print("No recipes found")
+    shutil.rmtree(temp_dir)
+    sys.exit(0)
+
 
 result = subprocess.run(["shellcheck", *sys.argv[1:], "--", *recipe_paths], check=False)
 

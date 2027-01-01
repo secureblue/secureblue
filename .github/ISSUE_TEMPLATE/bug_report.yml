@@ -55,7 +55,7 @@ body:
     attributes:
       label: Upstream
       description: Upstream confirmation
-      placeholder: Confirmation that you cannot repro on a quay.io/fedora-ostree-desktops base image
+      placeholder: Confirmation that you cannot repro on a quay.io/fedora-atomic-desktops-preview base image
     validations:
       required: true
 

@@ -14,7 +14,7 @@
 @with-standard-malloc *args:
     exec /usr/bin/with-standard-malloc "$@"
 
-# Sets bluetooth kernel modules on/off (requires reboot)
+# Sets bluetooth kernel modules on/off (disabling requires reboot)
 [positional-arguments]
 @set-bluetooth-modules *args:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/bluetooth_main.py "$@"
@@ -24,7 +24,7 @@
 @set-cups *args:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/set_cups.py "$@"
 
-# Sets webcam kernel modules on/off (requires reboot)
+# Sets webcam kernel modules on/off (disabling requires reboot)
 [positional-arguments]
 @set-webcam-modules *args:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/webcam_main.py "$@"
@@ -47,16 +47,6 @@
 @create-admin *args:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/create_admin.py "$@"
 
-# Enable, disable, or check status of unconfined-domain user namespace creation.
-[positional-arguments]
-@set-unconfined-userns *args:
-    exec /usr/bin/python3 -Es /usr/libexec/secureblue/set_unconfined_userns.py "$@"
-
-# Enable, disable, or check status of container-domain user namespace creation.
-[positional-arguments]
-@set-container-userns *args:
-    exec /usr/bin/python3 -Es /usr/libexec/secureblue/set_container_userns.py "$@"
-
 # Toggle display of the user-motd in terminal
 @toggle-user-motd:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/toggle_user_motd.py
@@ -75,17 +65,15 @@
 @set-dhcp-hostname-sending *args:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/dhcp_hostname_sending_main.py "$@"
 
-# Enable, disable, or check status of always-upgrade-on-boot
-[positional-arguments]
-@set-always-upgrade-on-boot *args:
-    exec /usr/bin/python3 -Es /usr/libexec/secureblue/set_always_upgrade_on_boot.py "$@"
-
-# Configure ptrace support (for anticheat, debugging tools, etc.)
+# Configure ptrace support (e.g. for debugging tools)
 [positional-arguments]
 @set-ptrace *args:
     exec /usr/bin/python3 -Es /usr/libexec/secureblue/set_ptrace.py "$@"
 
-alias set-anticheat-support := set-ptrace
+# Toggle anticheat support
+[positional-arguments]
+@set-anticheat-support *args:
+    exec /usr/bin/python3 -Es /usr/libexec/secureblue/set_anticheat_support.py "$@"
 
 # Boot into this device's BIOS/UEFI screen.
 @bios:

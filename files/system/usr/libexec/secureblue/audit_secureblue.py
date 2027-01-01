@@ -15,6 +15,7 @@ import filecmp
 import getpass
 import glob
 import os
+import platform
 import signal
 import subprocess
 import sys
@@ -22,6 +23,7 @@ import traceback
 from pathlib import Path
 from typing import Final, assert_never
 
+import yaml
 from audit_flatpak import check_flatpak_permissions, parse_flatpak_permissions
 from audit_utils import (
     analyze_active_container_policy,
@@ -43,14 +45,17 @@ from auditor import (
     gettext_marker,
     global_audit,
 )
-from shared import kargs_hardening
+from shared import anticheat, kargs_hardening
+from shared.bluetooth import BLUE_KMODS, BLUE_MOD_FILE
 from shared.ptrace import YAMA_DOC_URL, PtraceStatus, get_ptrace_status
 from shared.utils import (
     BootcBackend,
     Image,
+    SystemdService,
     command_stdout,
     command_succeeds,
     get_config_dir,
+    get_selinux_booleans,
     is_module_loaded,
     is_using_vpn,
     loaded_kernel_modules,
@@ -71,6 +76,9 @@ UNKNOWN: Final = Status.UNKNOWN
 CONFIG_FILE: Final[Path] = get_config_dir() / "secureblue/audit.toml"
 
 SKIP_IF_ROOT: Final[str] = "skip-if-root"
+SEBOOL_TRIVALENT_EXEC_FLATPAKS: Final[str] = "trivalent_exec_flatpaks"
+SEBOOL_TRIVALENT_DRM: Final[str] = "trivalent_drm"
+BAZAAR_APPID: Final[str] = "io.github.kolunmi.Bazaar"
 
 
 @audit
@@ -86,7 +94,8 @@ def audit_kargs():
     kargs_expected: dict[str, tuple[Status, str | None]] = dict.fromkeys(
         kargs_hardening.DEFAULT_KARGS, (FAIL, None)
     )
-    kargs_expected[kargs_hardening.DISABLE_32_BIT] = (WARN, _("32-bit support"))
+    if platform.machine() == "x86_64":
+        kargs_expected[kargs_hardening.DISABLE_32_BIT] = (WARN, _("32-bit support"))
     kargs_expected[kargs_hardening.FORCE_NOSMT] = (WARN, _("force-disable SMT"))
     kargs_expected.update(dict.fromkeys(kargs_hardening.UNSTABLE_KARGS, (WARN, _("unstable"))))
 
@@ -109,7 +118,7 @@ def audit_kargs():
 
 
 @audit
-def audit_sysctl():
+def audit_sysctl():  # noqa: C901
     """Check for sysctl overrides."""
     sysctl_file = "/usr/lib/sysctl.d/55-hardening.conf"
     with open(sysctl_file, encoding="utf-8") as f:
@@ -128,24 +137,50 @@ def audit_sysctl():
                 status = status.downgrade_to(INFO)
                 permission_error = True
                 continue
-            if sysctl == "kernel.printk" and actual == "15 3 3 3":
-                status = WARN
-                note_lines = [
-                    _("{0} should be {1}, but is actually {2}.").format(sysctl, expected, actual),
-                    _("This is likely due to a kernel fault, as documented in `{0}`.").format(
-                        "man 2 syslog"
+            exception = False
+            exceptions: list[tuple[bool, list[str]]] = [
+                (
+                    (sysctl == "kernel.printk" and actual == "15 3 3 3"),
+                    [
+                        _("{0} should be {1}, but is actually {2}.").format(
+                            sysctl, expected, actual
+                        ),
+                        _("This is likely due to a kernel fault, as documented in `{0}`.").format(
+                            "man 2 syslog"
+                        ),
+                    ],
+                ),
+                (
+                    (
+                        sysctl == "crypto.af_alg_restrict"
+                        and actual == "1"
+                        and SystemdService("bluetooth.service").is_active()
                     ),
-                ]
-                notes.append(Note("\n".join(note_lines), WARN))
+                    [
+                        _("{0} should be {1}, but is actually {2}.").format(
+                            sysctl, expected, actual
+                        ),
+                        _("This is to support Bluetooth functionality."),
+                    ],
+                ),
+            ]
+            for condition, note_lines in exceptions:
+                if condition:
+                    exception = True
+                    status = status.downgrade_to(WARN)
+                    notes.append(Note("\n".join(note_lines), WARN))
+                    break
+            if exception:
                 break
-            if not validate_sysctl(sysctl, actual, expected):
-                status = FAIL
+            sysctl_status = validate_sysctl(sysctl, actual, expected)
+            if sysctl_status != PASS:
+                status = status.downgrade_to(sysctl_status)
                 notes.append(
                     Note(
                         _("{0} should be {1}, but is actually {2}.").format(
                             sysctl, expected, actual
                         ),
-                        FAIL,
+                        sysctl_status,
                     )
                 )
                 break
@@ -186,7 +221,7 @@ def audit_signed_image(state):
 
 
 @audit
-def audit_modprobe(state):
+def audit_modprobe(state):  # noqa: C901
     """Check for modprobe overrides."""
     modprobe_dir = "/usr/lib/modprobe.d"
     modprobe_files = ("secureblue.conf", "secureblue-framebuffer.conf")
@@ -204,7 +239,33 @@ def audit_modprobe(state):
     unwanted_modules.sort()
     status = PASS
     notes = []
+    recs = []
+    permission_error = False
+    try:
+        with open(BLUE_MOD_FILE) as f:
+            modprobe_lines = f.readlines()
+        bluetooth_enabled = all(
+            f"install {mod} /sbin/modprobe --ignore-install {mod}\n" in modprobe_lines
+            for mod in BLUE_KMODS
+        )
+    except FileNotFoundError:
+        bluetooth_enabled = False
+    except PermissionError:
+        permission_error = True
+        bluetooth_enabled = False
     for mod in unwanted_modules:
+        if mod in BLUE_KMODS and bluetooth_enabled:
+            status = status.downgrade_to(WARN)
+            notes.append(
+                Note(
+                    _(
+                        "The module {0} is blocked in {1}, "
+                        "but has been loaded due to Bluetooth support being enabled."
+                    ).format(mod, modprobe_dir),
+                    WARN,
+                )
+            )
+            continue
         status = FAIL
         notes.append(
             Note(
@@ -214,8 +275,18 @@ def audit_modprobe(state):
                 FAIL,
             )
         )
+    if bluetooth_enabled:
+        rec_lines = [
+            _("To disable Bluetooth support, run:"),
+            "$ ujust set-bluetooth-modules off",
+        ]
+        recs.append("\n".join(rec_lines))
+    if permission_error:
+        notes.append(
+            Note(_("Unable to read Bluetooth override file at {0}.").format(BLUE_MOD_FILE), WARN)
+        )
     state["bluetooth_loaded"] = "bluetooth" in unwanted_modules
-    yield Report(_("Ensuring no modprobe overrides"), status, notes=notes)
+    yield Report(_("Ensuring no modprobe overrides"), status, notes=notes, recs=recs)
 
 
 @audit
@@ -223,22 +294,33 @@ def audit_container_policy():
     """Check for modifications to container policy."""
     status = PASS
     notes = []
-    system_policy_file = "/etc/containers/policy.json"
-    if not filecmp.cmp(f"/usr/share/secureblue{system_policy_file}", system_policy_file):
-        status = status.downgrade_to(INFO)
-        notes.append(Note(_("The file {0} has been modified.").format(system_policy_file), INFO))
-
+    rec = None
     policy_audit, policy_path = analyze_active_container_policy()
 
-    if policy_path != str(system_policy_file):
+    if policy_path == "/usr/share/containers/policy.json":
+        pass
+    elif policy_path == "/etc/containers/policy.json":
         status = status.downgrade_to(INFO)
-        notes.append(
-            Note(_("Container policy has a local override at {0}.").format(policy_path), INFO)
+        message = _("Container policy has a system-wide override at {0}.").format(policy_path)
+        notes.append(Note(message, INFO))
+        rec = "\n".join(
+            [
+                message,
+                _("To restore the default container policy, run:"),
+                "$ run0 -i rm /etc/containers/policy.json",
+            ]
         )
-    elif status == PASS:
-        # No need to parse the policy, it's unmodified.
-        yield Report(_("Analyzing container policy"), PASS)
-        return
+    else:
+        status = status.downgrade_to(INFO)
+        message = _("Container policy has a local override at {0}.").format(policy_path)
+        notes.append(Note(message, INFO))
+        rec = "\n".join(
+            [
+                message,
+                _("To restore the default container policy, run:"),
+                f"$ rm '{policy_path}'",
+            ]
+        )
 
     if not policy_audit.default_secure:
         status = status.downgrade_to(FAIL)
@@ -273,49 +355,97 @@ def audit_container_policy():
             )
         )
 
-    yield Report(_("Analyzing container policy"), status, notes=notes)
+    yield Report(_("Analyzing container policy"), status, notes=notes, recs=rec)
 
 
 @audit
-def audit_unconfined_userns():
-    """Ensure unconfined-domain processes cannot create user namespaces."""
-    if command_stdout("ujust", "set-unconfined-userns", "status") == "disabled":
-        status = PASS
-        recs = None
-    else:
-        status = FAIL
-        rec_lines = [
-            _("Unconfined domain user namespace creation is permitted."),
-            _("To disallow it, run:"),
-            "$ ujust set-unconfined-userns off",
-        ]
-        recs = "\n".join(rec_lines)
-    yield Report(_("Ensuring unconfined user namespace creation disallowed"), status, recs=recs)
+def audit_trivalent_flatpak_exec(state):
+    """Ensure Trivalent cannot execute flatpaks (a confinement escape vector)."""
+    if not state["image"].is_desktop():
+        return
 
-
-@audit
-def audit_container_userns(state):
-    """Ensure container-domain processes cannot create user namespaces."""
     status = PASS
     recs = None
-    container_userns = command_stdout("ujust", "set-container-userns", "status") != "disabled"
-    state["container_userns_enabled"] = container_userns
-    if container_userns:
-        status = WARN
+
+    trivalent_exec_flatpaks = SEBOOL_TRIVALENT_EXEC_FLATPAKS in get_selinux_booleans(
+        SEBOOL_TRIVALENT_EXEC_FLATPAKS
+    )
+
+    if trivalent_exec_flatpaks:
+        status = FAIL
         rec_lines = [
-            _("Container domain user namespace creation is permitted."),
-            _("To disallow it, run:"),
-            "$ ujust set-container-userns off",
+            _("Trivalent is permitted to execute flatpaks (a confinement escape vector)."),
+            _("To disallow it (which breaks flatpak exec and integration), run:"),
+            "$ run0 -i setsebool -P trivalent_exec_flatpaks off",
         ]
         recs = "\n".join(rec_lines)
-    yield Report(_("Ensuring container user namespace creation disallowed"), status, recs=recs)
+    yield Report(_("Ensuring Trivalent cannot execute flatpaks"), status, recs=recs)
 
 
 @audit
-@depends_on("audit_container_userns")
+def audit_trivalent_drm(state):
+    """Ensure Trivalent cannot execute the writable Widevine library."""
+    if not state["image"].is_desktop():
+        return
+
+    status = PASS
+    recs = None
+
+    trivalent_drm = SEBOOL_TRIVALENT_DRM in get_selinux_booleans(SEBOOL_TRIVALENT_DRM)
+
+    if trivalent_drm:
+        status = FAIL
+        rec_lines = [
+            _("Trivalent is permitted to execute the writable Widevine library."),
+            _("To disallow it (which breaks Protected Content playback), run:"),
+            "$ run0 -i setsebool -P trivalent_drm off",
+        ]
+        recs = "\n".join(rec_lines)
+    yield Report(
+        _("Ensuring Trivalent cannot execute the writable Widevine library"), status, recs=recs
+    )
+
+
+@audit
+def audit_anticheat(state):
+    """Check for security reductions to support anticheat"""
+    anticheat_conf_set = anticheat.SYSCTL_CONF_PATH.exists()
+    state["anticheat_conf_set"] = anticheat_conf_set
+    status = PASS
+    note = None
+    rec = None
+    if anticheat_conf_set:
+        status = WARN
+        note = Note(
+            _("The kernel tunable {0} has been reduced to support anticheat.").format(
+                "vm.mmap_rnd_bits"
+            ),
+            status,
+        )
+        rec_lines = [
+            note.text,
+            _("To disable anticheat support, run:"),
+            "$ ujust set-anticheat-support off",
+        ]
+        rec = "\n".join(rec_lines)
+    yield Report(
+        _("Checking for anticheat-related security degradations"), status, notes=note, recs=rec
+    )
+
+
+@audit
+@depends_on("audit_anticheat")
 def audit_ptrace(state):
     """Ensure ptrace is forbidden."""
     ptrace_status = get_ptrace_status()
+    state["ptrace_allowed"] = ptrace_status != PtraceStatus.DISABLED
+    if state["anticheat_conf_set"]:
+        command_rec = (
+            _("To disable anticheat support and forbid ptrace, run:"),
+            "$ ujust set-anticheat-support off",
+        )
+    else:
+        command_rec = (_("To forbid ptrace, run:"), "$ ujust set-ptrace off")
     match ptrace_status:
         case PtraceStatus.DISABLED:
             status = PASS
@@ -344,8 +474,7 @@ def audit_ptrace(state):
                 note_text,
                 _("For more info on what this means, see:"),
                 YAMA_DOC_URL,
-                _("To forbid ptrace, run:"),
-                "$ ujust set-ptrace off",
+                *command_rec,
             ]
             rec = "\n".join(rec_lines)
         case PtraceStatus.ADMIN_ONLY:
@@ -358,25 +487,19 @@ def audit_ptrace(state):
                 note_text,
                 _("For more info on what this means, see:"),
                 YAMA_DOC_URL,
-                _("To forbid ptrace, run:"),
-                "$ ujust set-ptrace off",
+                *command_rec,
             ]
             rec = "\n".join(rec_lines)
         case PtraceStatus.CONTAINER_ONLY:
-            status = WARN if state["container_userns_enabled"] else INFO
+            status = WARN
             note_text = _("ptrace on child processes ({0}) is allowed inside containers.").format(
                 "ptrace_scope = 1"
             )
             note = Note(note_text, status)
-            rec_lines = [
-                note_text,
-                _("To forbid ptrace, run:"),
-                "$ ujust set-ptrace off",
-            ]
+            rec_lines = [note_text, *command_rec]
             rec = "\n".join(rec_lines)
         case unreachable:
             assert_never(unreachable)
-    state["ptrace_allowed"] = status != PASS
     yield Report(_("Ensuring ptrace is forbidden"), status, notes=note, recs=rec)
 
 
@@ -643,8 +766,7 @@ def audit_podman_auto_update():
 
 
 @audit
-@depends_on("audit_container_userns")
-def audit_podman_global_auto_update(state):
+def audit_podman_global_auto_update():
     """Ensure podman automatic updates are enabled globally."""
     status = PASS
     note = None
@@ -660,7 +782,7 @@ def audit_podman_global_auto_update(state):
             "$ systemctl enable --global --now podman-auto-update.timer",
         ]
         rec = "\n".join(rec_lines)
-    elif state["container_userns_enabled"] and command_succeeds(
+    elif command_succeeds(
         "systemctl", "--user", "is-failed", "--quiet", "podman-auto-update.service"
     ):
         status = status.downgrade_to(WARN)
@@ -668,62 +790,6 @@ def audit_podman_global_auto_update(state):
 
     yield Report(
         _("Ensuring {0} is enabled globally").format("podman-auto-update.timer"),
-        status,
-        notes=note,
-        recs=rec,
-    )
-
-
-@audit
-def audit_flatpak_auto_update():
-    """Ensure flatpak automatic updates are enabled."""
-    if not command_succeeds("command", "-v", "flatpak"):
-        return
-    status = PASS
-    note = None
-    rec = None
-    if not command_succeeds(
-        "systemctl", "--global", "is-enabled", "--quiet", "flatpak-user-update.timer"
-    ):
-        status = FAIL
-        note = Note(_("{0} is not enabled globally.").format("flatpak-user-update.timer"), FAIL)
-        rec_lines = [
-            note.text,
-            _("To enable it, run:"),
-            "$ systemctl enable --global --now flatpak-user-update.timer",
-        ]
-        rec = "\n".join(rec_lines)
-    elif command_succeeds(
-        "systemctl", "--user", "is-failed", "--quiet", "flatpak-user-update.service"
-    ):
-        status = status.downgrade_to(WARN)
-        note = Note(_("{0} has failed to run.").format("flatpak-user-update.service"), WARN)
-
-    yield Report(
-        _("Ensuring {0} is enabled globally").format("flatpak-user-update.timer"),
-        status,
-        notes=note,
-        recs=rec,
-    )
-
-    status = PASS
-    note = None
-    rec = None
-    if not command_succeeds("systemctl", "is-enabled", "--quiet", "flatpak-system-update.timer"):
-        status = FAIL
-        note = Note(_("{0} is not enabled.").format("flatpak-system-update.timer"), FAIL)
-        rec_lines = [
-            note.text,
-            _("To enable it, run:"),
-            "$ systemctl enable --now flatpak-system-update.timer",
-        ]
-        rec = "\n".join(rec_lines)
-    elif command_succeeds("systemctl", "is-failed", "--quiet", "flatpak-system-update.service"):
-        status = status.downgrade_to(WARN)
-        note = Note(_("{0} has failed to run.").format("flatpak-system-update.service"), WARN)
-
-    yield Report(
-        _("Ensuring {0} is enabled").format("flatpak-system-update.timer"),
         status,
         notes=note,
         recs=rec,
@@ -788,7 +854,24 @@ def audit_groups():
 
     username = getpass.getuser()
     known_groups = (username, "brewadmin", "usbguard", "wheel")
-    dangerous_groups = ("docker", "libvirt", "lxd")
+    root_equivalent_groups = ("docker", "libvirt", "lxd")
+    dangerous_groups = {
+        "systemd-journal": [
+            _("This group allows the user to read system and kernel logs."),
+            _("This might make it easier to exploit kernel vulnerabilities."),
+        ],
+        "linuxbrew": [
+            _("This group allows the user to modify the Homebrew installation."),
+        ],
+        "input": [
+            _("This group allows the user to read and inject input events."),
+            _(
+                "This includes reading passwords typed anywhere, "
+                "including admin passwords into polkit prompts."
+            ),
+        ],
+    }
+
     status = PASS
     notes = []
     recs = []
@@ -796,7 +879,7 @@ def audit_groups():
         remove_group_cmd = f"$ run0 -i usermod -rG {group} {username}"
         if group in known_groups:
             continue
-        elif group in dangerous_groups:
+        elif group in root_equivalent_groups:
             status = status.downgrade_to(FAIL)
             note = Note(_("The current user is in the group '{0}'.").format(group), FAIL)
             notes.append(note)
@@ -807,28 +890,15 @@ def audit_groups():
                 remove_group_cmd,
             ]
             recs.append("\n".join(rec_lines))
-        elif group == "systemd-journal":
+        elif group in dangerous_groups:
             status = status.downgrade_to(WARN)
             note = Note(_("The current user is in the group '{0}'.").format(group), WARN)
             notes.append(note)
-            rec_lines = [
-                note.text,
-                _("This group allows the user to read system and kernel logs."),
-                _("This might make it easier to exploit kernel vulnerabilities."),
-                _("To remove the user from this group, run:"),
-                remove_group_cmd,
-            ]
-            recs.append("\n".join(rec_lines))
-        elif group == "linuxbrew":
-            status = status.downgrade_to(WARN)
-            note = Note(_("The current user is in the group '{0}'.").format(group), WARN)
-            notes.append(note)
-            rec_lines = [
-                note.text,
-                _("This group allows the user to modify the Homebrew installation."),
-                _("To remove the user from this group, run:"),
-                remove_group_cmd,
-            ]
+            rec_lines = (
+                [note.text]
+                + dangerous_groups[group]
+                + [_("To remove the user from this group, run:"), remove_group_cmd]
+            )
             recs.append("\n".join(rec_lines))
         else:
             status = status.downgrade_to(WARN)
@@ -865,6 +935,9 @@ def audit_xwayland(state):
         case Image.SERICEA:
             de = _("Sway")
             override_path = Path("/etc/sway/config.d/99-noxwayland.conf")
+        case Image.COSMIC:
+            de = _("COSMIC")
+            override_path = Path("/etc/environment.d/99-noxwayland.conf")
         case _:
             return
     if override_path.is_file():
@@ -890,14 +963,20 @@ def audit_thumbnailing(state):
     match state["image"]:
         case Image.SILVERBLUE:
             de = _("GNOME")
-            # show-image-thumbnails controls all thumbnailing
-            thumbnail_gsetting_output = command_stdout(
+            nautilus_thumbnails = command_stdout(
                 "/usr/bin/gsettings",
                 "get",
                 "org.gnome.nautilus.preferences",
                 "show-image-thumbnails",
             )
-            thumbnailing_disabled = thumbnail_gsetting_output == "'never'"
+
+            gnome_thumbnails = command_stdout(
+                "/usr/bin/gsettings",
+                "get",
+                "org.gnome.desktop.thumbnailers",
+                "disable-all",
+            )
+            thumbnailing_disabled = nautilus_thumbnails == "'never'" and gnome_thumbnails == "true"
         case Image.KINOITE:
             de = _("KDE Plasma")
             config_dir = get_config_dir()
@@ -1128,7 +1207,8 @@ def audit_secureboot():
 def audit_bash_env_lockdown():
     """Ensure the current user's bash environment is locked down."""
     home_dir = Path.home()
-    config_dir = get_config_dir()
+    # lockdown now hardcodes this
+    config_dir = home_dir / ".config"
     bash_env_paths = [
         home_dir / ".bashrc",
         home_dir / ".bash_profile",
@@ -1243,7 +1323,7 @@ def audit_webcam_module():
     note = None
     try:
         with open(webcam_mod_file, encoding="utf-8") as f:
-            if f.read().strip() == "install uvcvideo /bin/false":
+            if "install uvcvideo /bin/false" in (line.strip() for line in f):
                 if is_module_loaded("uvcvideo"):
                     status = INFO
                     rec = "\n".join(
@@ -1299,6 +1379,107 @@ def audit_flatpak_remotes():
         else:
             status = PASS
         yield Report(_("Auditing flatpak remote {0}").format(name), status, notes=note)
+
+
+@audit
+@categorize("flatpak", SKIP_IF_ROOT)
+def audit_flatpak_browsers():
+    """Ensure no web browsers are installed through Flatpak."""
+    if not command_succeeds("command", "-v", "flatpak"):
+        return
+
+    status = PASS
+    notes = []
+    recs = []
+
+    try:
+        with open("/usr/share/secureblue/etc/bazaar/blocklist.yaml") as blocklist:
+            blocked_browsers: list[str] = yaml.safe_load(blocklist)["blocklists"][0]["block"]
+
+        flatpaks = set(
+            command_stdout("flatpak", "list", "--app", "--columns=application").splitlines()
+        )
+        for app in sorted(flatpaks):
+            if not app:
+                continue
+            if app in blocked_browsers:
+                status = status.downgrade_to(FAIL)
+                note = Note(
+                    _("{0} is a web browser whose sandbox is degraded by Flatpak.").format(app),
+                    FAIL,
+                )
+                notes.append(note)
+                recs.append(
+                    "\n".join([note.text, _("To uninstall it, run:"), f"$ flatpak uninstall {app}"])
+                )
+    except FileNotFoundError:
+        status = UNKNOWN
+        note = Note(_("Flatpak is installed, but the browser list could not be found."), UNKNOWN)
+        notes.append(note)
+
+    yield Report(
+        _("Ensuring no web browsers are installed through Flatpak"), status, notes=notes, recs=recs
+    )
+
+
+@audit
+@categorize("flatpak", SKIP_IF_ROOT)
+def audit_bazaar_flatpak_auto_update():
+    """Ensure Bazaar is running and has automatic updates enabled."""
+    if not command_succeeds("command", "-v", "flatpak"):
+        return
+
+    status = PASS
+    recs = []
+    notes = []
+    bazaar_running = (
+        BAZAAR_APPID in command_stdout("flatpak", "ps", "--columns=application").splitlines()
+    )
+    auto_update_enabled = (
+        command_stdout(
+            "flatpak",
+            "run",
+            "--command=gsettings",
+            BAZAAR_APPID,
+            "get",
+            BAZAAR_APPID,
+            "auto-update",
+            check=False,
+        )
+        == "true"
+    )
+
+    if not auto_update_enabled:
+        status = FAIL
+        note_string = _(
+            "The auto-update setting must be enabled in Bazaar for Flatpaks to be automatically updated."
+        )
+        notes.append(Note(note_string, FAIL))
+        rec_lines = [
+            note_string,
+            _("To resolve this, run:"),
+            f"$ flatpak run --command=gsettings {BAZAAR_APPID} set {BAZAAR_APPID} auto-update true",
+        ]
+        recs.append("\n".join(rec_lines))
+
+    if not bazaar_running:
+        status = FAIL
+        note_string = _("Bazaar must be running for Flatpaks to be automatically updated.")
+        notes.append(Note(note_string, FAIL))
+        rec_lines = [
+            note_string,
+            _(
+                "To resolve this, start Bazaar and ensure that Bazaar's daemon is set to start on boot."
+            ),
+        ]
+        recs.append("\n".join(rec_lines))
+
+    yield Report(
+        _("Ensuring Bazaar is running and has automatic updates enabled"),
+        status,
+        notes=notes,
+        recs=recs,
+    )
 
 
 @audit

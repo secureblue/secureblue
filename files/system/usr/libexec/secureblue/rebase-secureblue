@@ -1,0 +1,58 @@
+#!/usr/bin/bash
+
+# SPDX-FileCopyrightText: Copyright 2025-2026 The Secureblue Authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+set -euo pipefail
+
+current_image=$(grep VARIANT= /etc/os-release | cut -d'"' -f2)
+if [[ "${current_image}" == 'CoreOS' ]] || [[ "${current_image}" == 'IOT' ]]; then
+    image_name=$(grep VARIANT_ID= /etc/os-release | cut -d'=' -f2 | cut -d'-' -f1)
+else
+    desktop_image_types=(
+        "silverblue"
+        "kinoite"
+        "sericea"
+        "cosmic"
+    )
+    printf "%s\n" \
+        "Select a desktop." \
+        "Silverblue and Kinoite images are recommended." \
+        "Sericea images are recommended for tiling WM users." \
+        "Cosmic images are considered beta."
+    PS3=$'Enter your desktop choice: '
+    select image_name in "${desktop_image_types[@]}"; do
+        if [[ -n "${image_name}" ]]; then
+            echo "Selected desktop: ${image_name}"
+            break
+        else
+            echo "Invalid option, please select a valid number."
+        fi
+    done
+fi
+echo "Nvidia's proprietary drivers provide superior performance and official support on Nvidia hardware."
+read -rp "Do you want Nvidia proprietary drivers? [y/N]: " use_nvidia
+if [[ "${use_nvidia}" == [Yy]* ]]; then
+    image_name+="-nvidia"
+    echo "Nvidia's proprietary drivers with open source kernel modules are recommended for Turing or newer cards (GTX 16XX+)."
+    read -rp "Do you want Nvidia's proprietary drivers with open source kernel modules? [Y/n]: " use_open
+    use_open=${use_open:-y}
+    [[ "${use_open}" == [Yy]* ]] && image_name+="-open"
+else
+    image_name+="-main"
+fi
+image_name+="-hardened"
+if [[ -f "/usr/bin/rpm-ostree" ]]; then
+    image_ref="ghcr.io/secureblue/${image_name}:latest"
+    rebase_command="rpm-ostree rebase 'ostree-image-signed:docker://${image_ref}'"
+else
+    image_ref="ghcr.io/secureblue/${image_name}:uki"
+    rebase_command="run0 -i bootc switch '${image_ref}'"
+fi
+/usr/libexec/secureblue/verify-provenance "${image_ref}"
+printf "Command to execute:\n%s\n\n" "${rebase_command}"
+read -rp "Proceed? [y/N]: " rebase_proceed
+if [[ "${rebase_proceed}" == [Yy]* ]]; then
+    eval "${rebase_command}"
+fi

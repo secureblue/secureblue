@@ -8,12 +8,11 @@ enable fwupd-refresh.timer
 enable podman-auto-update.timer
 enable rpm-ostreed-automatic.timer
 enable secureblue-unbound-key.service
+enable secureblue-dnsconfd-migrate.service
+enable bootc-selinux-workaround.service
 
 # https://github.com/polkit-org/polkit/commit/c007940054392b67b84b6044dda8a215040d8eb5
 enable polkit-agent-helper.socket
-
-# TODO: remove this after sufficient time has passed
-enable secureblue-ptrace-migration.service
 
 # Disable NFS daemons
 disable gssproxy.service
@@ -44,3 +43,6 @@ disable rpm-ostree-countme.timer
 
 disable docker.service
 disable docker.socket
+
+disable ModemManager.service
+enable secureblue-unbound-sockets-disable.service

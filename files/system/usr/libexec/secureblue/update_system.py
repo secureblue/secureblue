@@ -15,8 +15,9 @@ from shared.utils import BootcBackend
 
 def main() -> int:
     try:
-        run(["/usr/libexec/secureblue/verify-provenance.sh"], check=True)
+        run(["/usr/libexec/secureblue/verify-provenance"], check=True)
 
+        print("You must be authorized as an administrator to trigger an update.")
         if BootcBackend.from_running() == BootcBackend.OSTREE:
             run(["/usr/bin/rpm-ostree", "upgrade"], check=True)
             if Path("/usr/libexec/secureblue/security-update-notification").is_file():
@@ -27,11 +28,10 @@ def main() -> int:
                     stderr=DEVNULL,
                 )
         else:
-            print("You must be authorized as an administrator to trigger an update.")
             run(["/usr/bin/run0", "--via-shell", "/usr/bin/bootc", "upgrade"], check=True)
         return 0
     except CalledProcessError:
-        print("An unexpected error occurred.")
+        print("\nUpdate failed. For troubleshooting, see: https://secureblue.dev/faq#failed-update")
         return 1
 
 

@@ -42,7 +42,7 @@ declare -r darkorange=$'\033[38;2;255;129;3m'
 ## NOTE: doublequote the color or future calls to bg will error out!
 # bgblue=$(Bg "$blue")
 # echo "${bgblue}text now has blue background${normal} this text has no background color"
-function Bg (){
+function Bg() {
     COLOR="$1"
 
     # Flip foreground to background

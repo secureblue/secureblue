@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# SPDX-FileCopyrightText: Copyright 2025-2026 The Secureblue Authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Toolboxes are gathered from toolbox.ini, please add them there
+# shellcheck disable=SC1091
+source /usr/lib/ujust/ujust.sh
+ToolboxAssembleList "$@"

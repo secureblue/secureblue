@@ -72,22 +72,46 @@
             ],
             "registry.access.redhat.com": [
                 {
-                    "type": "signedBy",
-                    "keyType": "GPGKeys",
-                    "keyPath": "/etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release"
+                    "type": "sigstoreSigned",
+                    "keyPath": "/etc/pki/sigstore/SIGSTORE-redhat-release3",
+                    "rekorPublicKeyPath": "/etc/pki/sigstore/REKOR-signing-key",
+                    "signedIdentity": {
+                        "type": "matchRepoDigestOrExact"
+                    }
                 }
             ],
             "registry.redhat.io": [
                 {
-                    "type": "signedBy",
-                    "keyType": "GPGKeys",
-                    "keyPath": "/etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release"
+                    "type": "sigstoreSigned",
+                    "keyPath": "/etc/pki/sigstore/SIGSTORE-redhat-release3",
+                    "rekorPublicKeyPath": "/etc/pki/sigstore/REKOR-signing-key",
+                    "signedIdentity": {
+                        "type": "matchRepoDigestOrExact"
+                    }
+                }
+            ],
+            "registry.opensuse.org": [
+                {
+                    "type": "sigstoreSigned",
+                    "keyPath": "/usr/share/pki/containers/opensuse-container-key-2018.pem",
+                    "signedIdentity": {
+                        "type": "matchRepository"
+                    }
                 }
             ],
             "quay.io/toolbx-images": [
                 {
                     "type": "sigstoreSigned",
                     "keyPath": "/usr/share/pki/containers/quay.io-toolbx-images.pub",
+                    "signedIdentity": {
+                        "type": "matchRepository"
+                    }
+                }
+            ],
+            "quay.io/fedora-remix-atomic-desktops-preview": [
+                {
+                    "type": "sigstoreSigned",
+                    "keyPath": "/usr/share/pki/containers/quay.io-fedora-remix-atomic-desktops-preview.pub",
                     "signedIdentity": {
                         "type": "matchRepository"
                     }
@@ -100,6 +124,13 @@
                     "signedIdentity": {
                         "type": "matchRepository"
                     }
+                }
+            ],
+            "quay.io/fedora/fedora-coreos": [
+                {
+                    "type": "signedBy",
+                    "keyType": "GPGKeys",
+                    "keyPath": "/usr/share/pki/rpm-gpg/RPM-GPG-KEY-fedora-45-primary"
                 }
             ],
             "ghcr.io/ublue-os": [

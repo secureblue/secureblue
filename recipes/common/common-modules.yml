@@ -10,6 +10,9 @@ modules:
       - httpsmirrors.sh
       - unprotectsudo.sh
       - update-packages.sh
+      # Temporarily pin atheros-firmware until this issue is fixed:
+      # https://bugzilla.redhat.com/show_bug.cgi?id=2609989
+      - temp-pin-firmware.sh
       - check-bad-package-versions.sh
       # comment/uncomment the line below to disable/enable kernel pinning
       # - installpinnedkernel.sh

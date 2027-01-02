@@ -1365,7 +1365,8 @@ def audit_flatpak_remotes():
     for remote in remotes:
         if not remote:
             continue
-        name, url, subset = remote.split("\t")
+        name, _sep, rest = remote.partition("\t")
+        url, _sep, subset = rest.partition("\t")
         note = None
         if url not in [
             "https://dl.flathub.org/repo/",

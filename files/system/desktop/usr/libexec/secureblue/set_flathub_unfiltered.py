@@ -53,7 +53,7 @@ def unfiltered_remote_enabled() -> bool:
     flathub_urls: list[str] = ["https://dl.flathub.org/repo/", "https://dl.flathub.org/beta-repo/"]
 
     for remote in remotes:
-        url, subset = remote.split("\t")
+        url, _, subset = remote.partition("\t")
         if url in flathub_urls and subset != "verified":
             return True
 
